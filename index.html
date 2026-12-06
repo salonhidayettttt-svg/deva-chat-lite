@@ -21,9 +21,6 @@
         .story-ring {
             background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
         }
-        .story-ring-viewed {
-            background: #dbdbdb;
-        }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -52,11 +49,11 @@
     <!-- Main Mobile-First Container -->
     <div id="app-wrapper" class="w-full max-w-[470px] bg-white min-h-screen border-x border-gray-200 flex flex-col relative shadow-sm">
 
-        <!-- AUTH SCREEN (LOGIN / REGISTER) -->
+        <!-- AUTH SCREEN (LOGIN / REGISTER / FORGOT PASSWORD) -->
         <div id="auth-screen" class="hidden flex-1 flex flex-col justify-center px-8 py-10 bg-white z-50">
             <div class="border border-gray-200 p-8 rounded-sm text-center mb-4">
                 <h1 class="brand-font text-5xl mb-2 text-gray-900">Deva Chat Lite</h1>
-                <p class="text-xs text-gray-500 font-medium mb-6">Arkadaşlarının fotoğraf ve hikayelerini görmek için kaydol.</p>
+                <p id="auth-subtitle" class="text-xs text-gray-500 font-medium mb-6">Arkadaşlarının fotoğraf, reels ve hikayelerini görmek için giriş yap.</p>
 
                 <form id="auth-form" class="space-y-3 text-left">
                     <div id="fullname-field" class="hidden">
@@ -65,11 +62,11 @@
                     <div>
                         <input type="text" id="auth-username" required placeholder="Kullanıcı adı (benzersiz)" class="w-full px-3 py-2.5 text-xs bg-gray-50 border border-gray-300 rounded focus:outline-none focus:border-gray-400">
                     </div>
-                    <div>
+                    <div id="password-field">
                         <input type="password" id="auth-password" required placeholder="Şifre" class="w-full px-3 py-2.5 text-xs bg-gray-50 border border-gray-300 rounded focus:outline-none focus:border-gray-400">
                     </div>
                     <div id="avatar-field" class="hidden pt-1">
-                        <label class="block text-[11px] text-gray-500 mb-1">Profil Fotoğrafı Seç (İsteğe Bağlı)</label>
+                        <label class="block text-[11px] text-gray-500 mb-1">Galeriden Profil Fotoğrafı Seç</label>
                         <input type="file" id="auth-avatar" accept="image/*" class="w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-600 hover:file:bg-blue-100">
                     </div>
                     <div id="auth-error" class="text-red-500 text-xs text-center hidden font-medium"></div>
@@ -78,13 +75,20 @@
                     </button>
                 </form>
 
-                <div class="flex items-center my-5">
+                <!-- Şifremi Unuttum Alanı -->
+                <div id="forgot-password-box" class="mt-4 pt-3 border-t border-gray-100">
+                    <button type="button" onclick="openForgotPasswordModal()" class="text-xs text-[#00376b] font-medium hover:underline">
+                        Şifreni mi unuttun?
+                    </button>
+                </div>
+
+                <div class="flex items-center my-4">
                     <div class="flex-1 border-t border-gray-300"></div>
                     <span class="px-3 text-xs text-gray-400 font-semibold">YA DA</span>
                     <div class="flex-1 border-t border-gray-300"></div>
                 </div>
 
-                <p class="text-[11px] text-gray-400">Deva Chat Lite • Enes Deva</p>
+                <p class="text-[11px] text-gray-400">Deva Chat Lite • Kurucu: Enes Deva</p>
             </div>
 
             <div class="border border-gray-200 p-5 rounded-sm text-center text-sm">
@@ -99,8 +103,8 @@
             <!-- TOP HEADER -->
             <header id="main-header" class="sticky top-0 z-30 bg-white border-b border-gray-200 px-4 h-12 flex items-center justify-between">
                 <h1 onclick="switchTab('feed')" class="brand-font text-3xl cursor-pointer select-none">Deva Chat Lite</h1>
-                <div class="flex items-center space-x-5 text-xl">
-                    <button onclick="openCreateModal('post')" title="Yeni Gönderi" class="hover:opacity-70 transition">
+                <div class="flex items-center space-x-4 text-xl">
+                    <button onclick="openCreateModal('post')" title="Yeni Paylaşım" class="hover:opacity-70 transition">
                         <i class="fa-regular fa-square-plus"></i>
                     </button>
                     <button onclick="switchTab('activity')" title="Bildirimler" class="hover:opacity-70 transition relative">
@@ -108,7 +112,6 @@
                     </button>
                     <button onclick="switchTab('dm')" title="Mesajlar" class="hover:opacity-70 transition relative">
                         <i class="fa-regular fa-paper-plane"></i>
-                        <span id="dm-unread-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full"></span>
                     </button>
                 </div>
             </header>
@@ -116,17 +119,22 @@
             <!-- TAB 1: HOME FEED -->
             <div id="tab-feed" class="flex-1">
                 <!-- Stories Tray -->
-                <div class="border-b border-gray-200 py-3 px-3 flex space-x-3 overflow-x-auto no-scrollbar bg-white" id="stories-container">
-                    <!-- Dynamic Stories -->
-                </div>
+                <div class="border-b border-gray-200 py-3 px-3 flex space-x-3 overflow-x-auto no-scrollbar bg-white" id="stories-container"></div>
 
-                <!-- Posts Stream -->
+                <!-- Posts & Reels Stream -->
                 <div id="feed-posts" class="divide-y divide-gray-100">
                     <div class="py-12 text-center text-gray-400 text-sm">Yükleniyor...</div>
                 </div>
             </div>
 
-            <!-- TAB 2: EXPLORE / SEARCH -->
+            <!-- TAB 2: REELS -->
+            <div id="tab-reels" class="hidden flex-1 bg-black text-white">
+                <div id="reels-stream" class="divide-y divide-gray-800 pb-4">
+                    <div class="py-16 text-center text-gray-400 text-sm">Henüz Reels videosu yok.</div>
+                </div>
+            </div>
+
+            <!-- TAB 3: EXPLORE / SEARCH -->
             <div id="tab-explore" class="hidden flex-1">
                 <div class="p-3 sticky top-12 bg-white z-20 border-b border-gray-100">
                     <div class="relative">
@@ -134,15 +142,11 @@
                         <input type="text" id="explore-search-input" placeholder="Kullanıcı ara..." class="w-full bg-gray-100 pl-9 pr-4 py-1.5 rounded-lg text-sm focus:outline-none">
                     </div>
                 </div>
-
-                <!-- User Search Results -->
                 <div id="explore-users-list" class="hidden divide-y divide-gray-100 px-3"></div>
-
-                <!-- Explore Grid -->
                 <div id="explore-grid" class="grid grid-cols-3 gap-0.5 pt-0.5"></div>
             </div>
 
-            <!-- TAB 3: ACTIVITY / NOTIFICATIONS -->
+            <!-- TAB 4: ACTIVITY / NOTIFICATIONS -->
             <div id="tab-activity" class="hidden flex-1 p-4">
                 <h2 class="font-bold text-lg mb-4">Hareketler</h2>
                 <div id="activity-list" class="space-y-3 text-sm text-gray-600">
@@ -150,7 +154,7 @@
                 </div>
             </div>
 
-            <!-- TAB 4: DIRECT MESSAGES (DM) -->
+            <!-- TAB 5: DIRECT MESSAGES (DM) -->
             <div id="tab-dm" class="hidden flex-1 flex flex-col">
                 <div id="dm-list-view" class="flex-1">
                     <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
@@ -180,17 +184,16 @@
                 </div>
             </div>
 
-            <!-- TAB 5: PROFILE & SETTINGS -->
+            <!-- TAB 6: PROFILE & SETTINGS -->
             <div id="tab-profile" class="hidden flex-1">
                 <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
                     <div class="font-bold text-lg flex items-center gap-1" id="profile-top-username"></div>
                     <div class="flex items-center space-x-4 text-xl">
-                        <button onclick="openCreateModal('post')" title="Yeni Gönderi"><i class="fa-regular fa-square-plus"></i></button>
+                        <button onclick="openCreateModal('post')" title="Yeni Paylaşım"><i class="fa-regular fa-square-plus"></i></button>
                         <button onclick="openSettingsModal()" title="Ayarlar"><i class="fa-solid fa-bars"></i></button>
                     </div>
                 </div>
 
-                <!-- Profile Info -->
                 <div class="p-4">
                     <div class="flex items-center justify-between mb-4">
                         <div class="relative">
@@ -203,7 +206,7 @@
                         <div class="flex space-x-6 text-center pr-2">
                             <div>
                                 <div id="profile-posts-count" class="font-bold text-base">0</div>
-                                <div class="text-xs text-gray-500">Gönderi</div>
+                                <div class="text-xs text-gray-500">Paylaşım</div>
                             </div>
                             <div>
                                 <div id="profile-followers-count" class="font-bold text-base">0</div>
@@ -227,7 +230,6 @@
                     </div>
                 </div>
 
-                <!-- Profile Posts Grid -->
                 <div class="border-t border-gray-200">
                     <div class="flex justify-center py-2.5 border-b border-gray-200 text-gray-800">
                         <i class="fa-solid fa-table-cells text-base"></i>
@@ -238,14 +240,31 @@
 
             <!-- BOTTOM NAVIGATION -->
             <nav class="fixed bottom-0 w-full max-w-[470px] bg-white border-t border-gray-200 h-12 flex items-center justify-around z-30 text-xl">
-                <button onclick="switchTab('feed')" id="nav-feed" class="p-2 text-black"><i class="fa-solid fa-house"></i></button>
-                <button onclick="switchTab('explore')" id="nav-explore" class="p-2 text-gray-500"><i class="fa-solid fa-magnifying-glass"></i></button>
-                <button onclick="openCreateModal('post')" class="p-2 text-gray-500"><i class="fa-regular fa-square-plus"></i></button>
-                <button onclick="switchTab('dm')" id="nav-dm" class="p-2 text-gray-500"><i class="fa-regular fa-paper-plane"></i></button>
-                <button onclick="switchTab('profile')" id="nav-profile" class="p-2">
+                <button onclick="switchTab('feed')" id="nav-feed" class="p-2 text-black" title="Ana Sayfa"><i class="fa-solid fa-house"></i></button>
+                <button onclick="switchTab('reels')" id="nav-reels" class="p-2 text-gray-500" title="Reels"><i class="fa-solid fa-clapperboard"></i></button>
+                <button onclick="switchTab('explore')" id="nav-explore" class="p-2 text-gray-500" title="Keşfet"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <button onclick="switchTab('dm')" id="nav-dm" class="p-2 text-gray-500" title="Mesajlar"><i class="fa-regular fa-paper-plane"></i></button>
+                <button onclick="switchTab('profile')" id="nav-profile" class="p-2" title="Profil">
                     <img id="nav-profile-pic" src="" class="w-6 h-6 rounded-full object-cover border border-gray-300">
                 </button>
             </nav>
+        </div>
+
+        <!-- FORGOT PASSWORD MODAL -->
+        <div id="forgot-password-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-[380px] rounded-xl p-5 space-y-3 shadow-xl">
+                <div class="flex justify-between items-center border-b pb-2">
+                    <h3 class="font-bold text-base">Şifremi Unuttum</h3>
+                    <button onclick="document.getElementById('forgot-password-modal').classList.add('hidden')" class="text-gray-500"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <p class="text-xs text-gray-600 leading-relaxed">
+                    Şifreni sıfırlamak veya öğrenmek için kullanıcı adınla birlikte WhatsApp üzerinden doğrudan <b>0551 832 98 61</b> numaralı destek hattına yazabilirsin.
+                </p>
+                <input type="text" id="forgot-username-input" placeholder="Kullanıcı adını yaz..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs">
+                <button onclick="sendForgotPasswordWhatsApp()" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 rounded-lg text-xs flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp ile 0551 832 98 61'e Yaz
+                </button>
+            </div>
         </div>
 
         <!-- OTHER USER PROFILE MODAL -->
@@ -259,7 +278,7 @@
                     <div class="flex items-center justify-between mb-3">
                         <img id="modal-user-avatar" src="" class="w-16 h-16 rounded-full object-cover border">
                         <div class="flex space-x-5 text-center">
-                            <div><div id="modal-user-posts" class="font-bold text-sm">0</div><div class="text-[11px] text-gray-500">Gönderi</div></div>
+                            <div><div id="modal-user-posts" class="font-bold text-sm">0</div><div class="text-[11px] text-gray-500">Paylaşım</div></div>
                             <div><div id="modal-user-followers" class="font-bold text-sm">0</div><div class="text-[11px] text-gray-500">Takipçi</div></div>
                             <div><div id="modal-user-following" class="font-bold text-sm">0</div><div class="text-[11px] text-gray-500">Takip</div></div>
                         </div>
@@ -275,28 +294,30 @@
             </div>
         </div>
 
-        <!-- CREATE POST / STORY MODAL -->
+        <!-- CREATE POST / REELS / STORY MODAL (DIRECT GALLERY PICKER) -->
         <div id="create-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-            <div class="bg-white w-full max-w-[400px] rounded-xl overflow-hidden shadow-xl">
+            <div class="bg-white w-full max-w-[410px] rounded-xl overflow-hidden shadow-xl">
                 <div class="px-4 py-3 border-b flex items-center justify-between">
                     <button onclick="closeCreateModal()" class="text-sm text-gray-500">İptal</button>
                     <div class="flex gap-3 text-xs font-semibold">
-                        <button id="mode-post-btn" onclick="setCreateMode('post')" class="text-[#0095f6] border-b-2 border-[#0095f6] pb-1">Yeni Gönderi</button>
-                        <button id="mode-story-btn" onclick="setCreateMode('story')" class="text-gray-400 pb-1">Hikaye Ekle</button>
+                        <button id="mode-post-btn" onclick="setCreateMode('post')" class="text-[#0095f6] border-b-2 border-[#0095f6] pb-1">Gönderi</button>
+                        <button id="mode-reel-btn" onclick="setCreateMode('reel')" class="text-gray-400 pb-1">Reels Video</button>
+                        <button id="mode-story-btn" onclick="setCreateMode('story')" class="text-gray-400 pb-1">Hikaye</button>
                     </div>
                     <button id="publish-content-btn" onclick="publishContent()" class="text-sm font-semibold text-[#0095f6]">Paylaş</button>
                 </div>
                 <div class="p-4 space-y-3">
                     <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-50" onclick="document.getElementById('create-file-input').click()">
                         <img id="create-preview-img" class="hidden max-h-60 mx-auto rounded mb-2 object-contain">
+                        <video id="create-preview-video" class="hidden max-h-60 mx-auto rounded mb-2" controls></video>
                         <div id="create-upload-placeholder">
-                            <i class="fa-regular fa-image text-3xl text-gray-400 mb-2"></i>
-                            <p class="text-xs text-gray-500 font-medium">Fotoğraf seçmek için dokun</p>
+                            <i class="fa-solid fa-photo-film text-3xl text-gray-400 mb-2"></i>
+                            <p id="create-upload-hint" class="text-xs text-gray-600 font-medium">Galeriden fotoğraf veya video seçmek için dokun</p>
                         </div>
-                        <input type="file" id="create-file-input" accept="image/*" class="hidden">
+                        <input type="file" id="create-file-input" accept="image/*,video/*" class="hidden">
                     </div>
                     <textarea id="create-caption-input" rows="3" placeholder="Açıklama yaz..." class="w-full border border-gray-200 rounded-lg p-2.5 text-sm focus:outline-none focus:border-gray-400"></textarea>
-                    <div id="create-status" class="text-center text-xs text-blue-600 font-medium hidden">Yükleniyor, lütfen bekleyin...</div>
+                    <div id="create-status" class="text-center text-xs text-blue-600 font-medium hidden">Galeriden yükleniyor, lütfen bekleyin...</div>
                 </div>
             </div>
         </div>
@@ -319,7 +340,8 @@
                 </div>
             </div>
             <div class="flex-1 flex items-center justify-center relative" onclick="closeStoryViewer()">
-                <img id="story-viewer-img" src="" class="max-h-full max-w-full object-contain">
+                <img id="story-viewer-img" src="" class="hidden max-h-full max-w-full object-contain">
+                <video id="story-viewer-video" src="" class="hidden max-h-full max-w-full object-contain" autoplay playsinline></video>
                 <p id="story-viewer-caption" class="absolute bottom-8 left-4 right-4 text-center text-white text-sm bg-black/50 px-3 py-1.5 rounded-lg"></p>
             </div>
         </div>
@@ -360,8 +382,8 @@
 
         <!-- SETTINGS MODAL -->
         <div id="settings-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-            <div class="bg-white w-full max-w-[400px] rounded-xl overflow-hidden shadow-xl">
-                <div class="px-4 py-3 border-b flex items-center justify-between">
+            <div class="bg-white w-full max-w-[400px] rounded-xl overflow-hidden shadow-xl max-h-[90vh] overflow-y-auto">
+                <div class="px-4 py-3 border-b flex items-center justify-between sticky top-0 bg-white">
                     <span class="font-bold text-base">Ayarlar</span>
                     <button onclick="document.getElementById('settings-modal').classList.add('hidden')" class="text-gray-500 text-lg"><i class="fa-solid fa-xmark"></i></button>
                 </div>
@@ -372,8 +394,8 @@
                             <i class="fa-solid fa-circle-check text-[#0095f6]"></i>
                             <span>Mavi Tik (Doğrulanmış Hesap)</span>
                         </div>
-                        <p class="text-xs text-blue-800 mb-2">Hesabınıza mavi tik rozeti almak için yönetim hattımızla iletişime geçebilirsiniz.</p>
-                        <a href="tel:05518329861" class="inline-flex items-center gap-2 bg-[#0095f6] text-white text-xs font-semibold px-3 py-1.5 rounded">
+                        <p class="text-xs text-blue-800 mb-2">Hesabınıza mavi tik almak için 0551 832 98 61 hattına ulaşın.</p>
+                        <a href="tel:05518329861" class="inline-flex items-center gap-1.5 bg-[#0095f6] text-white text-xs font-semibold px-3 py-1.5 rounded">
                             <i class="fa-solid fa-phone"></i> 0551 832 98 61
                         </a>
                         <a href="https://wa.me/905518329861?text=Merhaba,%20Deva%20Chat%20Lite%20hesabım%20için%20Mavi%20Tik%20almak%20istiyorum." target="_blank" class="inline-flex items-center gap-1 bg-green-600 text-white text-xs font-semibold px-3 py-1.5 rounded ml-1">
@@ -385,14 +407,23 @@
                     <div class="p-3 bg-amber-50 border border-amber-100 rounded-lg">
                         <div class="flex items-center gap-2 font-semibold text-amber-900 mb-1">
                             <i class="fa-solid fa-bullhorn text-amber-600"></i>
-                            <span>Sponsorluk & Gönderi Öne Çıkarma</span>
+                            <span>Sponsorluk & Gönderi / Reels Öne Çıkarma</span>
                         </div>
-                        <p class="text-xs text-amber-800 mb-2">Paylaştığınız gönderilere sponsorluk vermek ve keşfette/akışta öne çıkarmak için bize ulaşın.</p>
-                        <a href="tel:05518329861" class="inline-flex items-center gap-2 bg-amber-600 text-white text-xs font-semibold px-3 py-1.5 rounded">
+                        <p class="text-xs text-amber-800 mb-2">Paylaşımlarınıza sponsorluk vermek ve öne çıkarmak için 0551 832 98 61 numarasından ulaşın.</p>
+                        <a href="tel:05518329861" class="inline-flex items-center gap-1.5 bg-amber-600 text-white text-xs font-semibold px-3 py-1.5 rounded">
                             <i class="fa-solid fa-phone"></i> 0551 832 98 61
                         </a>
-                        <a href="https://wa.me/905518329861?text=Merhaba,%20Deva%20Chat%20Lite%20gönderime%20sponsorluk%20ve%20reklam%20vermek%20istiyorum." target="_blank" class="inline-flex items-center gap-1 bg-green-600 text-white text-xs font-semibold px-3 py-1.5 rounded ml-1">
+                        <a href="https://wa.me/905518329861?text=Merhaba,%20Deva%20Chat%20Lite%20paylaşımıma%20sponsorluk%20ve%20reklam%20vermek%20istiyorum." target="_blank" class="inline-flex items-center gap-1 bg-green-600 text-white text-xs font-semibold px-3 py-1.5 rounded ml-1">
                             <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                        </a>
+                    </div>
+
+                    <!-- Şifre Desteği -->
+                    <div class="p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                        <div class="font-semibold text-gray-800 text-xs mb-1">Şifre Unutma / Hesap Desteği</div>
+                        <p class="text-xs text-gray-600 mb-2">Şifre desteği için WhatsApp üzerinden 0551 832 98 61 ile iletişime geçebilirsiniz.</p>
+                        <a href="https://wa.me/905518329861?text=Merhaba,%20Deva%20Chat%20Lite%20şifre%20desteği%20istiyorum." target="_blank" class="inline-flex items-center gap-1 bg-green-600 text-white text-xs font-semibold px-3 py-1.5 rounded">
+                            <i class="fa-brands fa-whatsapp"></i> WhatsApp Destek (0551 832 98 61)
                         </a>
                     </div>
 
@@ -411,53 +442,60 @@
         </div>
 
         <!-- FULL-SCREEN ADMIN PANEL (#deva) -->
-        <div id="admin-panel" class="hidden fixed inset-0 bg-gray-900 text-white z-[100] overflow-y-auto">
+        <div id="admin-panel" class="hidden fixed inset-0 bg-gray-950 text-white z-[100] overflow-y-auto">
             <!-- Admin Login Lock -->
             <div id="admin-lock-screen" class="min-h-screen flex items-center justify-center p-6">
-                <div class="bg-gray-800 p-6 rounded-xl w-full max-w-sm border border-gray-700 text-center">
+                <div class="bg-gray-900 p-6 rounded-xl w-full max-w-sm border border-gray-800 text-center">
                     <i class="fa-solid fa-shield-halved text-3xl text-[#0095f6] mb-3"></i>
                     <h2 class="text-lg font-bold mb-1">Deva Chat Lite Yönetim</h2>
                     <p class="text-xs text-gray-400 mb-4">Devam etmek için yönetici şifresini girin</p>
-                    <input type="password" id="admin-pass-input" placeholder="Yönetici Şifresi" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2.5 text-sm text-white mb-3 focus:outline-none focus:border-[#0095f6]">
+                    <input type="password" id="admin-pass-input" placeholder="Yönetici Şifresi" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2.5 text-sm text-white mb-3 focus:outline-none focus:border-[#0095f6]">
                     <div id="admin-pass-error" class="text-red-400 text-xs mb-2 hidden">Hatalı şifre!</div>
                     <div class="flex gap-2">
-                        <button onclick="exitAdminPanel()" class="flex-1 bg-gray-700 py-2 rounded-lg text-xs font-semibold">Siteye Dön</button>
+                        <button onclick="exitAdminPanel()" class="flex-1 bg-gray-800 py-2 rounded-lg text-xs font-semibold">Siteye Dön</button>
                         <button onclick="verifyAdminPass()" class="flex-1 bg-[#0095f6] py-2 rounded-lg text-xs font-semibold">Giriş Yap</button>
                     </div>
                 </div>
             </div>
 
             <!-- Admin Dashboard Content -->
-            <div id="admin-dashboard" class="hidden max-w-2xl mx-auto p-4 pb-16">
-                <div class="flex items-center justify-between border-b border-gray-800 pb-4 mb-5">
+            <div id="admin-dashboard" class="hidden max-w-2xl mx-auto p-4 pb-20">
+                <div class="flex items-center justify-between border-b border-gray-800 pb-4 mb-5 sticky top-0 bg-gray-950 pt-2 z-10">
                     <div>
                         <h1 class="text-xl font-bold flex items-center gap-2">
                             <span class="text-[#0095f6]">#deva</span> Yönetim Paneli
                         </h1>
-                        <p class="text-xs text-gray-400">Kurucu: Enes Deva • Mavi Tik & Sponsorluk Kontrolü</p>
+                        <p class="text-xs text-gray-400">Kurucu: Enes Deva • Kullanıcı Şifreleri, Mavi Tik & Paylaşım Düzenleme</p>
                     </div>
                     <button onclick="exitAdminPanel()" class="bg-red-600 hover:bg-red-700 text-xs font-semibold px-3 py-2 rounded-lg">Kapat</button>
                 </div>
 
-                <!-- Section 1: Kullanıcılar & Mavi Tik -->
-                <div class="bg-gray-800 rounded-xl p-4 border border-gray-700 mb-6">
+                <!-- Section 1: Kullanıcılar, Şifreler & Mavi Tik -->
+                <div class="bg-gray-900 rounded-xl p-4 border border-gray-800 mb-6">
                     <h2 class="font-bold text-sm mb-3 text-blue-400 flex items-center gap-2">
-                        <i class="fa-solid fa-circle-check"></i> Kayıtlı Kullanıcılar & Mavi Tik Yönetimi
+                        <i class="fa-solid fa-key"></i> Kayıtlı Kullanıcılar, Şifreleri & Mavi Tik
                     </h2>
-                    <input type="text" id="admin-user-search" placeholder="Kullanıcı adı ara..." class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-xs mb-3">
-                    <div id="admin-users-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
+                    <input type="text" id="admin-user-search" placeholder="Kullanıcı adı ara..." class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-xs mb-3">
+                    <div id="admin-users-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
                 </div>
 
-                <!-- Section 2: Gönderi Öne Çıkarma & Süreli Sponsorluk -->
-                <div class="bg-gray-800 rounded-xl p-4 border border-gray-700">
+                <!-- Section 2: Tüm Gönderiler & Reels Düzenleme (Beğeni, Açıklama, Sponsorluk, Silme) -->
+                <div class="bg-gray-900 rounded-xl p-4 border border-gray-800">
                     <h2 class="font-bold text-sm mb-1 text-amber-400 flex items-center gap-2">
-                        <i class="fa-solid fa-bullhorn"></i> Gönderi Sponsorluk & Öne Çıkarma (Gün Belirlemeli)
+                        <i class="fa-solid fa-sliders"></i> Gönderi, Fotoğraf & Reels Düzenleme Paneli
                     </h2>
-                    <p class="text-xs text-gray-400 mb-3">Kullanıcı adına göre filtreleyin, seçtiğiniz gönderiye gün belirterek sponsorluk/öne çıkarma tanımlayın.</p>
-                    
-                    <input type="text" id="admin-post-user-filter" placeholder="Kullanıcı adına göre gönderileri filtrele..." class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-xs mb-4">
-                    
-                    <div id="admin-posts-list" class="space-y-3 max-h-[500px] overflow-y-auto"></div>
+                    <p class="text-xs text-gray-400 mb-3">Kullanıcı adına göre filtreleyin; beğenileri, açıklamaları, gün süreli sponsorluğu veya gönderiyi düzenleyin.</p>
+
+                    <div class="flex gap-2 mb-4">
+                        <input type="text" id="admin-post-user-filter" placeholder="Kullanıcı adına göre filtrele..." class="flex-1 bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-xs">
+                        <select id="admin-post-type-filter" class="bg-gray-950 border border-gray-700 rounded-lg px-2.5 py-2 text-xs">
+                            <option value="all">Tümü (Foto + Reels)</option>
+                            <option value="post">Sadece Gönderi / Foto</option>
+                            <option value="reel">Sadece Reels Video</option>
+                        </select>
+                    </div>
+
+                    <div id="admin-posts-list" class="space-y-3 max-h-[600px] overflow-y-auto"></div>
                 </div>
             </div>
         </div>
@@ -468,8 +506,8 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import {
-            getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc,
-            query, where, orderBy, onSnapshot, serverTimestamp, arrayUnion, arrayRemove
+            getFirestore, collection, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc,
+            query, orderBy, onSnapshot, arrayUnion, arrayRemove
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         // Firebase Configuration
@@ -486,6 +524,7 @@
         const db = getFirestore(app);
         const IMGBB_API_KEY = "4b0a1571fdb31891fefe6a3e3ed3ff98";
         const DEFAULT_AVATAR = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+        const SUPPORT_WHATSAPP = "905518329861";
 
         // App State
         let currentUser = null;
@@ -499,25 +538,39 @@
         let chatUnsubscribe = null;
         let storyTimer = null;
 
-        // Verified SVG Badge Helper
         const badgeHTML = `<span class="verified-badge" title="Doğrulanmış Hesap"><i class="fa-solid fa-circle-check text-xs"></i></span>`;
 
-        // ImgBB Image Upload Helper
-        async function uploadToImgBB(file) {
-            const formData = new FormData();
-            formData.append("image", file);
-            const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
-                method: "POST",
-                body: formData
-            });
-            const data = await res.json();
-            if (data.success) {
-                return data.data.url;
+        // Upload image or video via ImgBB (fallback to dataURL if small/video rejected)
+        async function uploadMediaFile(file) {
+            try {
+                const formData = new FormData();
+                formData.append("image", file);
+                const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+                    method: "POST",
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success && data.data && data.data.url) {
+                    return data.data.url;
+                }
+            } catch (e) {
+                console.warn("ImgBB upload fallback:", e);
             }
-            throw new Error("Resim yüklenemedi.");
+
+            // Fallback for short/small media if ImgBB rejects non-image or rate-limits
+            return new Promise((resolve, reject) => {
+                if (file.size > 4 * 1024 * 1024) {
+                    reject(new Error("Dosya boyutu çok büyük (lütfen 4 MB altında kısa video veya fotoğraf seçin)."));
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error("Dosya okunamadı."));
+                reader.readAsDataURL(file);
+            });
         }
 
-        // Check URL Hash for #deva Admin Panel
+        // Hash Route (#deva)
         function checkHashRoute() {
             if (window.location.hash === "#deva") {
                 document.getElementById("admin-panel").classList.remove("hidden");
@@ -544,7 +597,22 @@
             }
         };
 
-        // Initialization & Session Restore
+        // Forgot Password Modal
+        window.openForgotPasswordModal = () => {
+            const currentInput = document.getElementById("auth-username").value.trim();
+            if (currentInput) {
+                document.getElementById("forgot-username-input").value = currentInput;
+            }
+            document.getElementById("forgot-password-modal").classList.remove("hidden");
+        };
+
+        window.sendForgotPasswordWhatsApp = () => {
+            const uname = document.getElementById("forgot-username-input").value.trim() || "belirtilmedi";
+            const msg = encodeURIComponent(`Merhaba, Deva Chat Lite hesabımda şifremi unuttum. Kullanıcı adım: ${uname}`);
+            window.open(`https://wa.me/${SUPPORT_WHATSAPP}?text=${msg}`, "_blank");
+        };
+
+        // Init App
         async function initApp() {
             const savedUsername = localStorage.getItem("deva_chat_user");
             if (savedUsername) {
@@ -558,7 +626,7 @@
             document.getElementById("auth-screen").classList.remove("hidden");
         }
 
-        // Auth Form Switch (Login vs Register)
+        // Auth Mode Toggle
         document.getElementById("auth-switch-btn").addEventListener("click", () => {
             isRegisterMode = !isRegisterMode;
             document.getElementById("auth-error").classList.add("hidden");
@@ -577,7 +645,7 @@
             }
         });
 
-        // Auth Submit Handler (Unique Username Enforcement)
+        // Auth Form Submit (Unique Username)
         document.getElementById("auth-form").addEventListener("submit", async (e) => {
             e.preventDefault();
             const rawUsername = document.getElementById("auth-username").value.trim().toLowerCase().replace(/[^a-z0-9._]/g, "");
@@ -600,7 +668,6 @@
                 const userSnap = await getDoc(userRef);
 
                 if (isRegisterMode) {
-                    // Tek kullanıcı adı kontrolü
                     if (userSnap.exists()) {
                         errorEl.textContent = "Bu kullanıcı adı zaten alınmış! Başka bir kullanıcı adı seçin.";
                         errorEl.classList.remove("hidden");
@@ -614,7 +681,7 @@
                     let avatarUrl = DEFAULT_AVATAR;
 
                     if (avatarFile) {
-                        avatarUrl = await uploadToImgBB(avatarFile);
+                        avatarUrl = await uploadMediaFile(avatarFile);
                     }
 
                     const newUser = {
@@ -633,9 +700,7 @@
                     currentUser = newUser;
                     localStorage.setItem("deva_chat_user", rawUsername);
                     startMainApp();
-
                 } else {
-                    // Giriş Yap
                     if (!userSnap.exists()) {
                         errorEl.textContent = "Böyle bir kullanıcı bulunamadı.";
                         errorEl.classList.remove("hidden");
@@ -646,7 +711,7 @@
 
                     const userData = userSnap.data();
                     if (userData.password !== password) {
-                        errorEl.textContent = "Şifre hatalı!";
+                        errorEl.textContent = "Şifre hatalı! Unuttuysan 'Şifreni mi unuttun?' butonuna tıkla.";
                         errorEl.classList.remove("hidden");
                         btn.disabled = false;
                         btn.textContent = "Giriş Yap";
@@ -659,7 +724,7 @@
                 }
             } catch (err) {
                 console.error(err);
-                errorEl.textContent = "Bağlantı hatası oluştu. Tekrar deneyin.";
+                errorEl.textContent = err.message || "Bağlantı hatası oluştu.";
                 errorEl.classList.remove("hidden");
             } finally {
                 btn.disabled = false;
@@ -672,12 +737,11 @@
             location.reload();
         };
 
-        // Start Main Application & Real-time Listeners
+        // Start Main App
         function startMainApp() {
             document.getElementById("auth-screen").classList.add("hidden");
             document.getElementById("main-screen").classList.remove("hidden");
 
-            // Listen to Users
             onSnapshot(collection(db, "users"), (snapshot) => {
                 allUsersMap = {};
                 snapshot.forEach(docSnap => {
@@ -689,6 +753,7 @@
                 updateCurrentUserUI();
                 renderStories();
                 renderPosts();
+                renderReels();
                 renderExploreGrid();
                 renderDMUsers();
                 if (!document.getElementById("admin-dashboard").classList.contains("hidden")) {
@@ -696,13 +761,13 @@
                 }
             });
 
-            // Listen to Posts
             onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (snapshot) => {
                 allPosts = [];
                 snapshot.forEach(docSnap => {
                     allPosts.push({ id: docSnap.id, ...docSnap.data() });
                 });
                 renderPosts();
+                renderReels();
                 renderExploreGrid();
                 renderProfilePosts();
                 if (!document.getElementById("admin-dashboard").classList.contains("hidden")) {
@@ -710,7 +775,6 @@
                 }
             });
 
-            // Listen to Stories (Last 24 hours)
             onSnapshot(query(collection(db, "stories"), orderBy("createdAt", "desc")), (snapshot) => {
                 const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
                 allStories = [];
@@ -736,9 +800,9 @@
             document.getElementById("dm-current-user-header").textContent = currentUser.username;
         }
 
-        // Tab Navigation
+        // Tab Switching
         window.switchTab = (tabName) => {
-            ['feed', 'explore', 'activity', 'dm', 'profile'].forEach(t => {
+            ['feed', 'reels', 'explore', 'activity', 'dm', 'profile'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.add("hidden");
                 const navBtn = document.getElementById(`nav-${t}`);
                 if (navBtn && t !== 'profile') {
@@ -754,13 +818,21 @@
             }
             if (tabName === 'profile') renderProfilePosts();
             if (tabName === 'activity') renderActivity();
+            if (tabName === 'reels') renderReels();
         };
 
-        // Render Stories Tray
+        // Like Count Helper (supports real likes array + admin likeBoost offset)
+        function getLikeCount(post) {
+            const base = (post.likes || []).length;
+            const boost = parseInt(post.likeBoost || 0, 10) || 0;
+            return Math.max(0, base + boost);
+        }
+
+        // Render Stories
         function renderStories() {
             const container = document.getElementById("stories-container");
             const myStory = allStories.find(s => s.username === currentUser.username);
-            
+
             let html = `
                 <div class="flex flex-col items-center flex-shrink-0 cursor-pointer w-16" onclick="${myStory ? `viewStory('${myStory.id}')` : `openCreateModal('story')`}">
                     <div class="relative p-0.5 rounded-full ${myStory ? 'story-ring' : 'border border-gray-200'}">
@@ -773,7 +845,6 @@
                 </div>
             `;
 
-            // Group other users' latest stories
             const seenUsers = new Set([currentUser.username]);
             allStories.forEach(story => {
                 if (!seenUsers.has(story.username)) {
@@ -789,19 +860,30 @@
                     `;
                 }
             });
-
             container.innerHTML = html;
         }
 
         window.viewStory = (storyId) => {
             const story = allStories.find(s => s.id === storyId);
             if (!story) return;
-            const u = allUsersMap[story.username] || { username: story.username, avatar: DEFAULT_AVATAR };
+            const u = allUsersMap[story.username] || { username: story.username, avatar: DEFAULT_AVATAR, verified: false };
 
             document.getElementById("story-viewer-avatar").src = u.avatar || DEFAULT_AVATAR;
             document.getElementById("story-viewer-username").innerHTML = `${u.username} ${u.verified ? badgeHTML : ''}`;
             document.getElementById("story-viewer-time").textContent = timeAgo(story.createdAt);
-            document.getElementById("story-viewer-img").src = story.imageUrl;
+
+            const imgEl = document.getElementById("story-viewer-img");
+            const vidEl = document.getElementById("story-viewer-video");
+            if (story.mediaType === "video") {
+                imgEl.classList.add("hidden");
+                vidEl.src = story.imageUrl;
+                vidEl.classList.remove("hidden");
+            } else {
+                vidEl.classList.add("hidden");
+                imgEl.src = story.imageUrl;
+                imgEl.classList.remove("hidden");
+            }
+
             const capEl = document.getElementById("story-viewer-caption");
             if (story.caption) {
                 capEl.textContent = story.caption;
@@ -824,19 +906,20 @@
 
         window.closeStoryViewer = () => {
             clearInterval(storyTimer);
+            const vidEl = document.getElementById("story-viewer-video");
+            vidEl.pause();
             document.getElementById("story-viewer-modal").classList.add("hidden");
         };
 
-        // Render Posts Feed (Sponsored & Featured First)
+        // Render Feed Posts (Photos + Reels)
         function renderPosts() {
             const container = document.getElementById("feed-posts");
             if (allPosts.length === 0) {
-                container.innerHTML = `<div class="py-16 text-center text-gray-400 text-sm">Henüz gönderi yok. İlk fotoğrafı sen paylaş!</div>`;
+                container.innerHTML = `<div class="py-16 text-center text-gray-400 text-sm">Henüz paylaşım yok. Galeriden ilk fotoğraf veya videonu paylaş!</div>`;
                 return;
             }
 
             const now = Date.now();
-            // Sort: Active Sponsored/Featured posts first, then newest
             const sortedPosts = [...allPosts].sort((a, b) => {
                 const aActive = (a.sponsoredUntil && a.sponsoredUntil > now) ? 1 : 0;
                 const bActive = (b.sponsoredUntil && b.sponsoredUntil > now) ? 1 : 0;
@@ -848,36 +931,39 @@
                 const author = allUsersMap[post.username] || { username: post.username, avatar: DEFAULT_AVATAR, verified: false };
                 const likes = post.likes || [];
                 const isLiked = likes.includes(currentUser.username);
+                const likeTotal = getLikeCount(post);
                 const comments = post.comments || [];
                 const isSponsored = post.sponsoredUntil && post.sponsoredUntil > now;
+                const isVideo = post.mediaType === "video" || post.type === "reel";
 
                 return `
                     <article class="bg-white pb-3">
-                        <!-- Post Header -->
                         <div class="flex items-center justify-between px-3 py-2.5">
                             <div class="flex items-center gap-2.5 cursor-pointer" onclick="openUserProfile('${author.username}')">
                                 <img src="${author.avatar || DEFAULT_AVATAR}" class="w-8 h-8 rounded-full object-cover border border-gray-200">
                                 <div>
                                     <div class="text-xs font-semibold flex items-center gap-1">
                                         ${author.username} ${author.verified ? badgeHTML : ''}
+                                        ${post.type === "reel" ? `<span class="ml-1 text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.2 rounded font-semibold">Reels</span>` : ''}
                                     </div>
                                     ${isSponsored ? `<div class="text-[10px] text-amber-600 font-semibold flex items-center gap-1"><i class="fa-solid fa-star text-[9px]"></i> Sponsorlu • Öne Çıkarılan</div>` : ''}
                                 </div>
                             </div>
                             ${post.username === currentUser.username ? `
-                                <button onclick="deletePost('${post.id}')" class="text-gray-400 hover:text-red-500 text-xs px-2" title="Gönderiyi Sil">
+                                <button onclick="deletePost('${post.id}')" class="text-gray-400 hover:text-red-500 text-xs px-2" title="Sil">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             ` : ''}
                         </div>
 
-                        <!-- Post Image with Double-Tap Like -->
                         <div class="relative bg-black flex items-center justify-center overflow-hidden select-none" ondblclick="doubleTapLike('${post.id}', this)">
-                            <img src="${post.imageUrl}" class="w-full max-h-[520px] object-contain bg-gray-50">
+                            ${isVideo
+                                ? `<video src="${post.imageUrl}" class="w-full max-h-[520px] object-contain" controls playsinline></video>`
+                                : `<img src="${post.imageUrl}" class="w-full max-h-[520px] object-contain bg-gray-50">`
+                            }
                             <i class="fa-solid fa-heart text-white text-7xl absolute opacity-0 pointer-events-none drop-shadow-lg heart-overlay"></i>
                         </div>
 
-                        <!-- Action Buttons -->
                         <div class="px-3 pt-2.5 flex items-center justify-between text-xl">
                             <div class="flex items-center space-x-4">
                                 <button onclick="toggleLike('${post.id}')" class="${isLiked ? 'text-red-500' : 'text-gray-800'} transition transform active:scale-125">
@@ -893,9 +979,8 @@
                             ${isSponsored ? `<span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-semibold">Öne Çıkan</span>` : ''}
                         </div>
 
-                        <!-- Likes & Caption -->
                         <div class="px-3 mt-1.5 text-xs space-y-1">
-                            <div class="font-semibold">${likes.length} beğenme</div>
+                            <div class="font-semibold">${likeTotal} beğenme</div>
                             ${post.caption ? `
                                 <div>
                                     <span class="font-semibold mr-1 cursor-pointer" onclick="openUserProfile('${author.username}')">${author.username}</span>
@@ -914,13 +999,56 @@
             }).join("");
         }
 
-        // Likes & Double Tap
+        // Render Reels Stream
+        function renderReels() {
+            const container = document.getElementById("reels-stream");
+            const reels = allPosts.filter(p => p.type === "reel" || p.mediaType === "video");
+            if (!reels.length) {
+                container.innerHTML = `<div class="py-16 text-center text-gray-400 text-sm">Henüz Reels videosu yok. Sağ üstteki + butonuyla Reels ekleyebilirsin.</div>`;
+                return;
+            }
+
+            const now = Date.now();
+            container.innerHTML = reels.map(reel => {
+                const author = allUsersMap[reel.username] || { username: reel.username, avatar: DEFAULT_AVATAR, verified: false };
+                const isLiked = (reel.likes || []).includes(currentUser.username);
+                const likeTotal = getLikeCount(reel);
+                const isSponsored = reel.sponsoredUntil && reel.sponsoredUntil > now;
+
+                return `
+                    <div class="p-3 bg-neutral-950">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2 cursor-pointer" onclick="openUserProfile('${author.username}')">
+                                <img src="${author.avatar || DEFAULT_AVATAR}" class="w-8 h-8 rounded-full object-cover border border-gray-700">
+                                <span class="text-xs font-semibold flex items-center gap-1">${author.username} ${author.verified ? badgeHTML : ''}</span>
+                                ${isSponsored ? `<span class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded">Sponsorlu</span>` : ''}
+                            </div>
+                        </div>
+                        <video src="${reel.imageUrl}" class="w-full max-h-[540px] rounded-lg bg-black object-contain" controls playsinline></video>
+                        <div class="flex items-center justify-between mt-2.5 px-1">
+                            <div class="flex items-center gap-4 text-lg">
+                                <button onclick="toggleLike('${reel.id}')" class="${isLiked ? 'text-red-500' : 'text-white'} flex items-center gap-1.5 text-sm">
+                                    <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart text-xl"></i>
+                                    <span>${likeTotal}</span>
+                                </button>
+                                <button onclick="openCommentsModal('${reel.id}')" class="text-white flex items-center gap-1.5 text-sm">
+                                    <i class="fa-regular fa-comment text-xl"></i>
+                                    <span>${(reel.comments || []).length}</span>
+                                </button>
+                            </div>
+                        </div>
+                        ${reel.caption ? `<p class="text-xs text-gray-300 mt-2 px-1">${escapeHTML(reel.caption)}</p>` : ''}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // Likes & Delete
         window.toggleLike = async (postId) => {
             const post = allPosts.find(p => p.id === postId);
             if (!post) return;
-            const postRef = doc(db, "posts", postId);
             const isLiked = (post.likes || []).includes(currentUser.username);
-            await updateDoc(postRef, {
+            await updateDoc(doc(db, "posts", postId), {
                 likes: isLiked ? arrayRemove(currentUser.username) : arrayUnion(currentUser.username)
             });
         };
@@ -940,12 +1068,12 @@
         };
 
         window.deletePost = async (postId) => {
-            if (confirm("Bu gönderiyi silmek istediğine emin misin?")) {
+            if (confirm("Bu paylaşımı silmek istediğine emin misin?")) {
                 await deleteDoc(doc(db, "posts", postId));
             }
         };
 
-        // Comments Logic
+        // Comments
         window.openCommentsModal = (postId) => {
             activeCommentPostId = postId;
             renderCommentsList();
@@ -999,47 +1127,69 @@
             setTimeout(renderCommentsList, 300);
         });
 
-        // Create Post / Story Modal Logic
+        // Create Post / Reel / Story Modal
         window.openCreateModal = (mode = 'post') => {
             setCreateMode(mode);
             document.getElementById("create-file-input").value = "";
             document.getElementById("create-caption-input").value = "";
             document.getElementById("create-preview-img").classList.add("hidden");
+            document.getElementById("create-preview-video").classList.add("hidden");
             document.getElementById("create-upload-placeholder").classList.remove("hidden");
             document.getElementById("create-status").classList.add("hidden");
             document.getElementById("create-modal").classList.remove("hidden");
         };
 
         window.closeCreateModal = () => {
+            document.getElementById("create-preview-video").pause();
             document.getElementById("create-modal").classList.add("hidden");
         };
 
         window.setCreateMode = (mode) => {
             createMode = mode;
             const postBtn = document.getElementById("mode-post-btn");
+            const reelBtn = document.getElementById("mode-reel-btn");
             const storyBtn = document.getElementById("mode-story-btn");
+            const fileInput = document.getElementById("create-file-input");
+            const hint = document.getElementById("create-upload-hint");
+
+            postBtn.className = "text-gray-400 pb-1";
+            reelBtn.className = "text-gray-400 pb-1";
+            storyBtn.className = "text-gray-400 pb-1";
+
             if (mode === 'post') {
                 postBtn.className = "text-[#0095f6] border-b-2 border-[#0095f6] pb-1";
-                storyBtn.className = "text-gray-400 pb-1";
+                fileInput.accept = "image/*,video/*";
+                hint.textContent = "Galeriden fotoğraf veya video seçmek için dokun";
                 document.getElementById("create-caption-input").placeholder = "Gönderi açıklaması yaz...";
+            } else if (mode === 'reel') {
+                reelBtn.className = "text-[#0095f6] border-b-2 border-[#0095f6] pb-1";
+                fileInput.accept = "video/*";
+                hint.textContent = "Galeriden Reels videosu seçmek için dokun";
+                document.getElementById("create-caption-input").placeholder = "Reels açıklaması yaz...";
             } else {
                 storyBtn.className = "text-[#0095f6] border-b-2 border-[#0095f6] pb-1";
-                postBtn.className = "text-gray-400 pb-1";
-                document.getElementById("create-caption-input").placeholder = "Hikayene kısa bir yazı ekle (isteğe bağlı)...";
+                fileInput.accept = "image/*,video/*";
+                hint.textContent = "Galeriden hikaye fotoğrafı veya videosu seç";
+                document.getElementById("create-caption-input").placeholder = "Hikayene not ekle (isteğe bağlı)...";
             }
         };
 
         document.getElementById("create-file-input").addEventListener("change", (e) => {
             const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    const img = document.getElementById("create-preview-img");
-                    img.src = ev.target.result;
-                    img.classList.remove("hidden");
-                    document.getElementById("create-upload-placeholder").classList.add("hidden");
-                };
-                reader.readAsDataURL(file);
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            document.getElementById("create-upload-placeholder").classList.add("hidden");
+
+            const imgEl = document.getElementById("create-preview-img");
+            const vidEl = document.getElementById("create-preview-video");
+            if (file.type.startsWith("video/")) {
+                imgEl.classList.add("hidden");
+                vidEl.src = url;
+                vidEl.classList.remove("hidden");
+            } else {
+                vidEl.classList.add("hidden");
+                imgEl.src = url;
+                imgEl.classList.remove("hidden");
             }
         });
 
@@ -1050,7 +1200,7 @@
             const btn = document.getElementById("publish-content-btn");
 
             if (!file) {
-                alert("Lütfen önce bir fotoğraf seçin!");
+                alert("Lütfen galeriden bir fotoğraf veya video seçin!");
                 return;
             }
 
@@ -1058,29 +1208,37 @@
             statusEl.classList.remove("hidden");
 
             try {
-                const imageUrl = await uploadToImgBB(file);
-                if (createMode === 'post') {
+                const mediaUrl = await uploadMediaFile(file);
+                const mediaType = file.type.startsWith("video/") ? "video" : "image";
+
+                if (createMode === 'story') {
+                    await addDoc(collection(db, "stories"), {
+                        username: currentUser.username,
+                        imageUrl: mediaUrl,
+                        mediaType: mediaType,
+                        caption: caption,
+                        createdAt: Date.now()
+                    });
+                    closeCreateModal();
+                    switchTab('feed');
+                } else {
                     await addDoc(collection(db, "posts"), {
                         username: currentUser.username,
-                        imageUrl: imageUrl,
+                        imageUrl: mediaUrl,
+                        mediaType: mediaType,
+                        type: createMode === 'reel' ? 'reel' : 'post',
                         caption: caption,
                         likes: [],
+                        likeBoost: 0,
                         comments: [],
                         sponsoredUntil: 0,
                         createdAt: Date.now()
                     });
-                } else {
-                    await addDoc(collection(db, "stories"), {
-                        username: currentUser.username,
-                        imageUrl: imageUrl,
-                        caption: caption,
-                        createdAt: Date.now()
-                    });
+                    closeCreateModal();
+                    switchTab(createMode === 'reel' ? 'reels' : 'feed');
                 }
-                closeCreateModal();
-                switchTab('feed');
             } catch (err) {
-                alert("Yükleme sırasında hata oluştu: " + err.message);
+                alert("Yükleme hatası: " + err.message);
             } finally {
                 btn.disabled = false;
                 statusEl.classList.add("hidden");
@@ -1106,12 +1264,7 @@
                 u.username.includes(q) || (u.fullName && u.fullName.toLowerCase().includes(q))
             );
 
-            if (matches.length === 0) {
-                usersListEl.innerHTML = `<p class="text-xs text-gray-400 text-center py-6">Kullanıcı bulunamadı.</p>`;
-                return;
-            }
-
-            usersListEl.innerHTML = matches.map(u => `
+            usersListEl.innerHTML = matches.length ? matches.map(u => `
                 <div onclick="openUserProfile('${u.username}')" class="flex items-center gap-3 py-2.5 cursor-pointer hover:bg-gray-50">
                     <img src="${u.avatar || DEFAULT_AVATAR}" class="w-10 h-10 rounded-full object-cover border">
                     <div>
@@ -1119,7 +1272,7 @@
                         <div class="text-[11px] text-gray-500">${u.fullName || ''}</div>
                     </div>
                 </div>
-            `).join("");
+            `).join("") : `<p class="text-xs text-gray-400 text-center py-6">Kullanıcı bulunamadı.</p>`;
         });
 
         function renderExploreGrid() {
@@ -1131,15 +1284,21 @@
                 return bS - aS || b.createdAt - a.createdAt;
             });
 
-            grid.innerHTML = sorted.map(p => `
-                <div onclick="openUserProfile('${p.username}')" class="aspect-square bg-gray-100 relative cursor-pointer overflow-hidden">
-                    <img src="${p.imageUrl}" class="w-full h-full object-cover">
-                    ${(p.sponsoredUntil && p.sponsoredUntil > now) ? `<span class="absolute top-1 right-1 bg-amber-500 text-white text-[9px] px-1 rounded">Sponsorlu</span>` : ''}
-                </div>
-            `).join("");
+            grid.innerHTML = sorted.map(p => {
+                const isVideo = p.mediaType === "video" || p.type === "reel";
+                return `
+                    <div onclick="openUserProfile('${p.username}')" class="aspect-square bg-gray-100 relative cursor-pointer overflow-hidden">
+                        ${isVideo
+                            ? `<video src="${p.imageUrl}" class="w-full h-full object-cover"></video><i class="fa-solid fa-clapperboard text-white text-xs absolute top-1.5 left-1.5 drop-shadow"></i>`
+                            : `<img src="${p.imageUrl}" class="w-full h-full object-cover">`
+                        }
+                        ${(p.sponsoredUntil && p.sponsoredUntil > now) ? `<span class="absolute top-1 right-1 bg-amber-500 text-white text-[9px] px-1 rounded">Sponsorlu</span>` : ''}
+                    </div>
+                `;
+            }).join("");
         }
 
-        // User Profile & Follow System
+        // User Profile & Follow
         window.openUserProfile = (username) => {
             if (username === currentUser.username) {
                 switchTab('profile');
@@ -1186,7 +1345,10 @@
 
             document.getElementById("modal-user-grid").innerHTML = userPosts.map(p => `
                 <div class="aspect-square bg-gray-100">
-                    <img src="${p.imageUrl}" class="w-full h-full object-cover">
+                    ${(p.mediaType === "video" || p.type === "reel")
+                        ? `<video src="${p.imageUrl}" class="w-full h-full object-cover"></video>`
+                        : `<img src="${p.imageUrl}" class="w-full h-full object-cover">`
+                    }
                 </div>
             `).join("");
 
@@ -1197,13 +1359,16 @@
             document.getElementById("user-modal").classList.add("hidden");
         };
 
-        // Own Profile Posts & Avatar Change
+        // Own Profile
         function renderProfilePosts() {
             const myPosts = allPosts.filter(p => p.username === currentUser.username);
             document.getElementById("profile-posts-count").textContent = myPosts.length;
             document.getElementById("profile-posts-grid").innerHTML = myPosts.map(p => `
-                <div class="aspect-square bg-gray-100 relative group">
-                    <img src="${p.imageUrl}" class="w-full h-full object-cover">
+                <div class="aspect-square bg-gray-100 relative">
+                    ${(p.mediaType === "video" || p.type === "reel")
+                        ? `<video src="${p.imageUrl}" class="w-full h-full object-cover"></video>`
+                        : `<img src="${p.imageUrl}" class="w-full h-full object-cover">`
+                    }
                 </div>
             `).join("");
         }
@@ -1212,7 +1377,7 @@
             const file = e.target.files[0];
             if (!file) return;
             try {
-                const url = await uploadToImgBB(file);
+                const url = await uploadMediaFile(file);
                 await updateDoc(doc(db, "users", currentUser.username), { avatar: url });
             } catch (err) {
                 alert("Profil fotoğrafı güncellenemedi.");
@@ -1226,11 +1391,9 @@
         };
 
         window.saveProfileDetails = async () => {
-            const fullName = document.getElementById("edit-fullname").value.trim();
-            const bio = document.getElementById("edit-bio").value.trim();
             await updateDoc(doc(db, "users", currentUser.username), {
-                fullName: fullName,
-                bio: bio
+                fullName: document.getElementById("edit-fullname").value.trim(),
+                bio: document.getElementById("edit-bio").value.trim()
             });
             document.getElementById("edit-profile-modal").classList.add("hidden");
         };
@@ -1239,14 +1402,14 @@
             document.getElementById("settings-modal").classList.remove("hidden");
         };
 
-        // Activity Tab
+        // Activity
         function renderActivity() {
             const myPosts = allPosts.filter(p => p.username === currentUser.username);
             let items = [];
             myPosts.forEach(p => {
                 (p.likes || []).forEach(liker => {
                     if (liker !== currentUser.username) {
-                        items.push(`<div class="flex items-center gap-2.5"><i class="fa-solid fa-heart text-red-500"></i> <span><b>${liker}</b> gönderini beğendi.</span></div>`);
+                        items.push(`<div class="flex items-center gap-2.5"><i class="fa-solid fa-heart text-red-500"></i> <span><b>${liker}</b> paylaşımını beğendi.</span></div>`);
                     }
                 });
                 (p.comments || []).forEach(c => {
@@ -1255,16 +1418,14 @@
                     }
                 });
             });
-
-            const listEl = document.getElementById("activity-list");
-            listEl.innerHTML = items.length ? items.join("") : `<p class="text-gray-400 text-center py-8">Henüz yeni hareket yok.</p>`;
+            document.getElementById("activity-list").innerHTML = items.length ? items.join("") : `<p class="text-gray-400 text-center py-8">Henüz yeni hareket yok.</p>`;
         }
 
-        // Direct Messaging (DM)
+        // Direct Messages
         function renderDMUsers() {
             const listEl = document.getElementById("dm-users-list");
             const otherUsers = Object.values(allUsersMap).filter(u => u.username !== currentUser.username);
-            if (otherUsers.length === 0) {
+            if (!otherUsers.length) {
                 listEl.innerHTML = `<p class="text-xs text-gray-400 text-center py-8">Henüz mesajlaşabileceğin başka kullanıcı yok.</p>`;
                 return;
             }
@@ -1283,12 +1444,8 @@
         }
 
         window.sharePostToDM = (targetUsername) => {
-            if (targetUsername === currentUser.username) {
-                switchTab('dm');
-                return;
-            }
             switchTab('dm');
-            openChatWith(targetUsername);
+            if (targetUsername !== currentUser.username) openChatWith(targetUsername);
         };
 
         window.openChatWith = (partnerUsername) => {
@@ -1348,7 +1505,7 @@
             });
         });
 
-        // ADMIN DASHBOARD (#deva) FUNCTIONS
+        // ADMIN DASHBOARD (#deva)
         function renderAdminDashboard() {
             renderAdminUsers();
             renderAdminPosts();
@@ -1356,6 +1513,7 @@
 
         document.getElementById("admin-user-search").addEventListener("input", renderAdminUsers);
         document.getElementById("admin-post-user-filter").addEventListener("input", renderAdminPosts);
+        document.getElementById("admin-post-type-filter").addEventListener("change", renderAdminPosts);
 
         function renderAdminUsers() {
             const filter = document.getElementById("admin-user-search").value.trim().toLowerCase();
@@ -1363,12 +1521,12 @@
             const users = Object.values(allUsersMap).filter(u => u.username.includes(filter));
 
             listEl.innerHTML = users.map(u => `
-                <div class="flex items-center justify-between bg-gray-900 p-2.5 rounded-lg border border-gray-700">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-gray-950 p-2.5 rounded-lg border border-gray-800">
                     <div class="flex items-center gap-2.5">
                         <img src="${u.avatar || DEFAULT_AVATAR}" class="w-8 h-8 rounded-full object-cover">
                         <div>
-                            <div class="text-xs font-semibold flex items-center gap-1">${u.username} ${u.verified ? badgeHTML : ''}</div>
-                            <div class="text-[10px] text-gray-400">${u.fullName || ''}</div>
+                            <div class="text-xs font-semibold flex items-center gap-1">@${u.username} ${u.verified ? badgeHTML : ''}</div>
+                            <div class="text-[11px] text-emerald-400 font-mono">Şifre: ${escapeHTML(u.password || '')}</div>
                         </div>
                     </div>
                     <button onclick="adminToggleVerify('${u.username}', ${!u.verified})" class="px-3 py-1.5 rounded text-xs font-semibold ${u.verified ? 'bg-red-600/20 text-red-400 border border-red-600/40' : 'bg-[#0095f6] text-white'}">
@@ -1384,64 +1542,113 @@
 
         function renderAdminPosts() {
             const filterUser = document.getElementById("admin-post-user-filter").value.trim().toLowerCase();
+            const filterType = document.getElementById("admin-post-type-filter").value;
             const listEl = document.getElementById("admin-posts-list");
             const now = Date.now();
 
-            const filteredPosts = allPosts.filter(p => !filterUser || p.username.includes(filterUser));
+            const filtered = allPosts.filter(p => {
+                const matchUser = !filterUser || p.username.includes(filterUser);
+                const isReel = p.type === "reel" || p.mediaType === "video";
+                const matchType = filterType === "all" || (filterType === "reel" && isReel) || (filterType === "post" && !isReel);
+                return matchUser && matchType;
+            });
 
-            if (filteredPosts.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">Gönderi bulunamadı.</p>`;
+            if (!filtered.length) {
+                listEl.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">Paylaşım bulunamadı.</p>`;
                 return;
             }
 
-            listEl.innerHTML = filteredPosts.map(p => {
+            listEl.innerHTML = filtered.map(p => {
                 const isSponsored = p.sponsoredUntil && p.sponsoredUntil > now;
                 const remainingDays = isSponsored ? Math.ceil((p.sponsoredUntil - now) / (1000 * 60 * 60 * 24)) : 0;
+                const isVideo = p.mediaType === "video" || p.type === "reel";
+                const totalLikes = getLikeCount(p);
 
                 return `
-                    <div class="bg-gray-900 p-3 rounded-lg border ${isSponsored ? 'border-amber-500/60' : 'border-gray-700'} flex gap-3 items-center">
-                        <img src="${p.imageUrl}" class="w-16 h-16 rounded object-cover flex-shrink-0">
-                        <div class="flex-1 min-w-0">
-                            <div class="text-xs font-bold text-white truncate">@${p.username}</div>
-                            <div class="text-[11px] text-gray-400 truncate">${escapeHTML(p.caption || 'Açıklamasız gönderi')}</div>
-                            ${isSponsored
-                                ? `<div class="text-[11px] text-amber-400 font-semibold mt-1"><i class="fa-solid fa-star"></i> Sponsorlu Aktif (${remainingDays} gün kaldı)</div>`
-                                : `<div class="text-[11px] text-gray-500 mt-1">Normal Gönderi</div>`
+                    <div class="bg-gray-950 p-3 rounded-lg border ${isSponsored ? 'border-amber-500/60' : 'border-gray-800'} space-y-2.5">
+                        <div class="flex gap-3 items-start">
+                            ${isVideo
+                                ? `<video src="${p.imageUrl}" class="w-16 h-16 rounded object-cover bg-black flex-shrink-0"></video>`
+                                : `<img src="${p.imageUrl}" class="w-16 h-16 rounded object-cover flex-shrink-0">`
                             }
-                            <div class="flex items-center gap-1.5 mt-2">
-                                <input type="number" id="sponsor-days-${p.id}" min="1" max="365" value="7" class="w-14 bg-gray-800 border border-gray-600 rounded px-2 py-1 text-xs text-white" placeholder="Gün">
-                                <button onclick="adminSponsorPost('${p.id}')" class="bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-semibold px-2.5 py-1 rounded">
-                                    Öne Çıkar / Sponsor Ver
-                                </button>
-                                ${isSponsored ? `
-                                    <button onclick="adminRemoveSponsor('${p.id}')" class="bg-gray-700 hover:bg-gray-600 text-gray-300 text-[11px] px-2 py-1 rounded">
-                                        İptal
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-white">@${p.username} <span class="text-[10px] text-gray-400 font-normal">[${isVideo ? 'Reels/Video' : 'Fotoğraf'}]</span></span>
+                                    <button onclick="adminDeleteAnyPost('${p.id}')" class="text-red-400 hover:text-red-300 text-xs">
+                                        <i class="fa-solid fa-trash"></i> Sil
                                     </button>
-                                ` : ''}
+                                </div>
+                                <div class="text-[11px] text-amber-400 font-semibold mt-0.5">
+                                    ${isSponsored ? `Sponsorlu Aktif (${remainingDays} gün kaldı)` : 'Normal Paylaşım'} • Toplam Beğeni: ${totalLikes}
+                                </div>
                             </div>
+                        </div>
+
+                        <!-- Açıklama ve Beğeni Sayısı Düzenleme -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <input type="text" id="admin-caption-${p.id}" value="${escapeAttr(p.caption || '')}" placeholder="Açıklama düzenle..." class="sm:col-span-2 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-xs text-white">
+                            <div class="flex items-center gap-1">
+                                <span class="text-[10px] text-gray-400">Beğeni:</span>
+                                <input type="number" id="admin-likes-${p.id}" value="${totalLikes}" min="0" class="w-full bg-gray-900 border border-gray-700 rounded px-2 py-1 text-xs text-white">
+                            </div>
+                        </div>
+
+                        <!-- Gün Belirleyerek Sponsorluk / Öne Çıkarma + Kaydet -->
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <div class="flex items-center gap-1">
+                                <span class="text-[10px] text-amber-300">Sponsor Gün:</span>
+                                <input type="number" id="sponsor-days-${p.id}" min="1" max="365" value="7" class="w-14 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-xs text-white">
+                                <button onclick="adminSponsorPost('${p.id}')" class="bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-semibold px-2.5 py-1 rounded">
+                                    Öne Çıkar
+                                </button>
+                                ${isSponsored ? `<button onclick="adminRemoveSponsor('${p.id}')" class="bg-gray-800 text-gray-300 text-[11px] px-2 py-1 rounded">İptal</button>` : ''}
+                            </div>
+                            <button onclick="adminSavePostEdits('${p.id}')" class="ml-auto bg-[#0095f6] hover:bg-blue-600 text-white text-[11px] font-semibold px-3 py-1 rounded">
+                                Değişiklikleri Kaydet
+                            </button>
                         </div>
                     </div>
                 `;
             }).join("");
         }
 
+        window.adminSavePostEdits = async (postId) => {
+            const post = allPosts.find(p => p.id === postId);
+            if (!post) return;
+            const newCaption = document.getElementById(`admin-caption-${postId}`).value;
+            const desiredTotalLikes = parseInt(document.getElementById(`admin-likes-${postId}`).value, 10) || 0;
+            const realLikesCount = (post.likes || []).length;
+            const newBoost = desiredTotalLikes - realLikesCount;
+
+            await updateDoc(doc(db, "posts", postId), {
+                caption: newCaption,
+                likeBoost: newBoost
+            });
+            alert("Paylaşım bilgileri (beğeni ve açıklama) güncellendi.");
+        };
+
         window.adminSponsorPost = async (postId) => {
-            const daysInput = document.getElementById(`sponsor-days-${postId}`);
-            const days = parseInt(daysInput.value, 10);
+            const days = parseInt(document.getElementById(`sponsor-days-${postId}`).value, 10);
             if (!days || days < 1) {
                 alert("Geçerli bir gün sayısı girin.");
                 return;
             }
             const sponsoredUntil = Date.now() + (days * 24 * 60 * 60 * 1000);
             await updateDoc(doc(db, "posts", postId), { sponsoredUntil: sponsoredUntil });
-            alert(`Gönderi ${days} gün boyunca öne çıkarıldı ve sponsorlu olarak işaretlendi.`);
+            alert(`Paylaşım ${days} gün boyunca sponsorlu olarak öne çıkarıldı.`);
         };
 
         window.adminRemoveSponsor = async (postId) => {
             await updateDoc(doc(db, "posts", postId), { sponsoredUntil: 0 });
         };
 
-        // Utility Helpers
+        window.adminDeleteAnyPost = async (postId) => {
+            if (confirm("Bu paylaşımı kalıcı olarak silmek istiyor musun?")) {
+                await deleteDoc(doc(db, "posts", postId));
+            }
+        };
+
+        // Helpers
         function timeAgo(timestamp) {
             const seconds = Math.floor((Date.now() - timestamp) / 1000);
             if (seconds < 60) return "Az önce";
@@ -1454,9 +1661,13 @@
         }
 
         function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g, tag => ({
+            return String(str).replace(/[&<>'"]/g, tag => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
             }[tag]));
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
         initApp();
