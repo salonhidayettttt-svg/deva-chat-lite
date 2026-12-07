@@ -49,6 +49,36 @@
     <!-- Main Mobile-First Container -->
     <div id="app-wrapper" class="w-full max-w-[470px] bg-white min-h-screen border-x border-gray-200 flex flex-col relative shadow-sm">
 
+        <!-- UYGULAMA İÇİ ANA EKRANA EKLEME BİLDİRİM BANNERI -->
+        <div id="install-prompt-banner" class="hidden bg-gradient-to-r from-gray-900 to-gray-800 text-white px-3.5 py-2.5 flex items-center justify-between gap-2 z-40 border-b border-gray-700">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-[#0095f6] flex items-center justify-center flex-shrink-0 text-sm font-bold">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-xs font-semibold truncate">Deva Chat Lite'ı Ana Ekrana Ekle</div>
+                    <div class="text-[10px] text-gray-300 truncate">Uygulama gibi hızlı açmak için ana ekranına ekle.</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button onclick="acceptInstallApp()" class="bg-[#0095f6] hover:bg-blue-600 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-md">
+                    Ekle
+                </button>
+                <button onclick="dismissInstallBanner()" class="text-gray-400 hover:text-white text-xs px-1.5 py-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- UYGULAMA İÇİ HATA BİLDİRİM KUTUSU -->
+        <div id="in-app-error-toast" class="hidden fixed top-14 left-1/2 -translate-x-1/2 w-[90%] max-w-[430px] bg-red-600 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg z-[110] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span id="in-app-error-text">Uygulama içi bir hata oluştu.</span>
+            </div>
+            <button onclick="hideInAppError()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
         <!-- AUTH SCREEN (LOGIN / REGISTER / FORGOT PASSWORD) -->
         <div id="auth-screen" class="hidden flex-1 flex flex-col justify-center px-8 py-10 bg-white z-50">
             <div class="border border-gray-200 p-8 rounded-sm text-center mb-4">
@@ -118,10 +148,7 @@
 
             <!-- TAB 1: HOME FEED -->
             <div id="tab-feed" class="flex-1">
-                <!-- Stories Tray -->
                 <div class="border-b border-gray-200 py-3 px-3 flex space-x-3 overflow-x-auto no-scrollbar bg-white" id="stories-container"></div>
-
-                <!-- Posts & Reels Stream -->
                 <div id="feed-posts" class="divide-y divide-gray-100">
                     <div class="py-12 text-center text-gray-400 text-sm">Yükleniyor...</div>
                 </div>
@@ -154,35 +181,55 @@
                 </div>
             </div>
 
-            <!-- TAB 5: DIRECT MESSAGES (DM) -->
-            <div id="tab-dm" class="hidden flex-1 flex flex-col">
+            <!-- TAB 5: DIRECT MESSAGES (INSTAGRAM DM STYLE) -->
+            <div id="tab-dm" class="hidden flex-1 flex flex-col bg-white">
                 <div id="dm-list-view" class="flex-1">
                     <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
                         <span class="font-bold text-base" id="dm-current-user-header">Mesajlar</span>
-                        <span class="text-xs text-gray-400">Kişiye tıkla ve sohbet et</span>
+                        <span class="text-xs text-gray-400">Sohbet başlat</span>
                     </div>
                     <div id="dm-users-list" class="divide-y divide-gray-100"></div>
                 </div>
 
-                <!-- Active Chat View -->
-                <div id="dm-chat-view" class="hidden flex-1 flex flex-col h-[calc(100vh-104px)]">
-                    <div class="px-3 py-2.5 border-b border-gray-200 flex items-center justify-between bg-white">
+                <!-- Active Chat View (Instagram DM Layout with Top Profile Banner) -->
+                <div id="dm-chat-view" class="hidden flex-1 flex flex-col h-[calc(100vh-104px)] bg-white">
+                    <!-- Top DM Header -->
+                    <div class="px-3 py-2.5 border-b border-gray-200 flex items-center justify-between bg-white sticky top-0 z-10">
                         <div class="flex items-center space-x-3">
-                            <button onclick="closeChat()" class="text-lg px-1"><i class="fa-solid fa-arrow-left"></i></button>
-                            <img id="chat-partner-avatar" src="" class="w-8 h-8 rounded-full object-cover border cursor-pointer" onclick="openUserProfile(activeChatPartner)">
-                            <div class="cursor-pointer" onclick="openUserProfile(activeChatPartner)">
-                                <div id="chat-partner-name" class="font-semibold text-sm flex items-center gap-1"></div>
-                                <div class="text-[11px] text-green-500">Aktif</div>
+                            <button onclick="closeChat()" class="text-lg px-1 text-gray-800"><i class="fa-solid fa-arrow-left"></i></button>
+                            <img id="chat-partner-avatar" src="" class="w-8 h-8 rounded-full object-cover border border-gray-200 cursor-pointer" onclick="openUserProfile(activeChatPartner)">
+                            <div>
+                                <div id="chat-partner-name" class="font-semibold text-sm flex items-center gap-1 cursor-pointer" onclick="openUserProfile(activeChatPartner)"></div>
+                                <div id="chat-partner-sub" class="text-[11px] text-gray-400"></div>
                             </div>
                         </div>
                         <button onclick="toggleBlockUser(activeChatPartner)" class="text-xs text-red-500 font-semibold px-2 py-1 rounded hover:bg-red-50">
                             Engelle
                         </button>
                     </div>
-                    <div id="chat-messages-box" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-gray-50"></div>
-                    <form id="chat-send-form" class="p-2.5 bg-white border-t border-gray-200 flex items-center gap-2">
-                        <input type="text" id="chat-message-input" placeholder="Mesaj yaz..." autocomplete="off" class="flex-1 border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-gray-400">
-                        <button type="submit" class="text-[#0095f6] font-semibold text-sm px-3">Gönder</button>
+
+                    <!-- Messages Scroll Area (Starts with Instagram-style Top Profile Card) -->
+                    <div id="chat-messages-box" class="flex-1 overflow-y-auto px-4 py-4 space-y-2.5 bg-white">
+                        <!-- Top of Conversation Profile Card (Instagram Style) -->
+                        <div id="dm-top-profile-card" class="flex flex-col items-center text-center pt-2 pb-5 mb-2 border-b border-gray-100">
+                            <img id="dm-top-avatar" src="" class="w-20 h-20 rounded-full object-cover border border-gray-200 mb-2.5">
+                            <div id="dm-top-fullname" class="font-bold text-base text-gray-900"></div>
+                            <div id="dm-top-username" class="text-xs text-gray-500 flex items-center justify-center gap-1 mt-0.5"></div>
+                            <div id="dm-top-stats" class="text-[11px] text-gray-400 mt-1"></div>
+                            <button type="button" onclick="openUserProfile(activeChatPartner)" class="mt-3 bg-gray-100 hover:bg-gray-200 text-gray-900 font-semibold text-xs px-4 py-1.5 rounded-lg transition">
+                                Profili Görüntüle
+                            </button>
+                        </div>
+                        <!-- Messages Container -->
+                        <div id="dm-messages-stream" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Instagram Style Bottom Message Input -->
+                    <form id="chat-send-form" class="p-2.5 bg-white border-t border-gray-100 flex items-center gap-2">
+                        <div class="flex-1 flex items-center border border-gray-300 rounded-full px-3.5 py-1.5 bg-gray-50">
+                            <input type="text" id="chat-message-input" placeholder="Mesaj..." autocomplete="off" class="w-full bg-transparent text-sm focus:outline-none">
+                        </div>
+                        <button type="submit" class="text-[#0095f6] font-semibold text-sm px-2.5">Gönder</button>
                     </form>
                 </div>
             </div>
@@ -243,7 +290,6 @@
 
             <!-- TAB 7: FULL-SCREEN INSTAGRAM-STYLE OTHER USER PROFILE -->
             <div id="tab-user-profile" class="hidden flex-1 bg-white">
-                <!-- Top Bar -->
                 <div class="sticky top-12 z-20 bg-white px-4 py-2.5 border-b border-gray-200 flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <button onclick="closeFullUserProfile()" class="text-lg text-gray-800"><i class="fa-solid fa-arrow-left"></i></button>
@@ -261,7 +307,6 @@
                     </div>
                 </div>
 
-                <!-- Profile Header Stats & Bio -->
                 <div class="p-4">
                     <div class="flex items-center justify-between mb-3">
                         <img id="ext-profile-avatar" src="" class="w-20 h-20 rounded-full object-cover border border-gray-200">
@@ -286,7 +331,6 @@
                         <div id="ext-profile-bio" class="text-xs text-gray-600 mt-0.5 whitespace-pre-line"></div>
                     </div>
 
-                    <!-- Blocked Notice or Action Buttons -->
                     <div id="ext-profile-blocked-banner" class="hidden bg-red-50 border border-red-200 rounded-lg p-3 text-center mb-2">
                         <p class="text-xs text-red-700 font-semibold mb-2">Bu kullanıcıyı engelledin.</p>
                         <button id="ext-unblock-inline-btn" class="bg-red-600 text-white text-xs font-semibold px-4 py-1.5 rounded-md">Engeli Kaldır</button>
@@ -301,7 +345,6 @@
                     </div>
                 </div>
 
-                <!-- Sub-tabs: All Posts vs Reels -->
                 <div id="ext-profile-content-area" class="border-t border-gray-200">
                     <div class="flex border-b border-gray-200 text-sm">
                         <button id="ext-subtab-all" onclick="setExtProfileFilter('all')" class="flex-1 py-2.5 text-center border-b-2 border-black text-black font-semibold">
@@ -327,7 +370,7 @@
             </nav>
         </div>
 
-        <!-- SINGLE POST / REEL VIEWER MODAL (WHEN CLICKING GRID ITEMS) -->
+        <!-- SINGLE POST / REEL VIEWER MODAL -->
         <div id="post-detail-modal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-3">
             <div class="bg-white w-full max-w-[440px] rounded-xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
                 <div class="px-3 py-2.5 border-b flex items-center justify-between">
@@ -355,7 +398,7 @@
             </div>
         </div>
 
-        <!-- CREATE POST / REELS / STORY MODAL (DIRECT GALLERY PICKER) -->
+        <!-- CREATE POST / REELS / STORY MODAL -->
         <div id="create-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
             <div class="bg-white w-full max-w-[410px] rounded-xl overflow-hidden shadow-xl">
                 <div class="px-4 py-3 border-b flex items-center justify-between">
@@ -441,7 +484,7 @@
             </div>
         </div>
 
-        <!-- SETTINGS MODAL (INCLUDING BLOCKED USERS LIST) -->
+        <!-- SETTINGS MODAL -->
         <div id="settings-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
             <div class="bg-white w-full max-w-[400px] rounded-xl overflow-hidden shadow-xl max-h-[90vh] overflow-y-auto">
                 <div class="px-4 py-3 border-b flex items-center justify-between sticky top-0 bg-white z-10">
@@ -449,6 +492,17 @@
                     <button onclick="document.getElementById('settings-modal').classList.add('hidden')" class="text-gray-500 text-lg"><i class="fa-solid fa-xmark"></i></button>
                 </div>
                 <div class="p-4 space-y-3 text-sm">
+                    <!-- Ana Ekrana Ekle Butonu -->
+                    <div class="p-3 bg-indigo-50 border border-indigo-100 rounded-lg flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-indigo-950 text-xs">Ana Ekrana Ekle</div>
+                            <div class="text-[11px] text-indigo-800">Uygulamayı telefon ekranına sabitle</div>
+                        </div>
+                        <button onclick="acceptInstallApp()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded">
+                            Ekle
+                        </button>
+                    </div>
+
                     <!-- Engellenen Kullanıcılar -->
                     <div class="p-3 bg-gray-50 border border-gray-200 rounded-lg">
                         <div class="flex items-center gap-2 font-semibold text-gray-900 text-xs mb-2">
@@ -515,7 +569,6 @@
 
         <!-- FULL-SCREEN ADMIN PANEL (#deva) -->
         <div id="admin-panel" class="hidden fixed inset-0 bg-gray-950 text-white z-[100] overflow-y-auto">
-            <!-- Admin Login Lock -->
             <div id="admin-lock-screen" class="min-h-screen flex items-center justify-center p-6">
                 <div class="bg-gray-900 p-6 rounded-xl w-full max-w-sm border border-gray-800 text-center">
                     <i class="fa-solid fa-shield-halved text-3xl text-[#0095f6] mb-3"></i>
@@ -530,25 +583,24 @@
                 </div>
             </div>
 
-            <!-- Admin Dashboard Content -->
             <div id="admin-dashboard" class="hidden max-w-2xl mx-auto p-4 pb-20">
                 <div class="flex items-center justify-between border-b border-gray-800 pb-4 mb-5 sticky top-0 bg-gray-950 pt-2 z-10">
                     <div>
                         <h1 class="text-xl font-bold flex items-center gap-2">
                             <span class="text-[#0095f6]">#deva</span> Yönetim Paneli
                         </h1>
-                        <p class="text-xs text-gray-400">Kurucu: Enes Deva • Yasaklama, Biyografi, Şifre, Mavi Tik & Paylaşım Düzenleme</p>
+                        <p class="text-xs text-gray-400">Kurucu: Enes Deva • Takipçi Sayısı, Yasaklama, Biyografi, Şifre & Mavi Tik</p>
                     </div>
                     <button onclick="exitAdminPanel()" class="bg-red-600 hover:bg-red-700 text-xs font-semibold px-3 py-2 rounded-lg">Kapat</button>
                 </div>
 
-                <!-- Section 1: Kullanıcılar, Yasaklama, Biyografi, Şifreler & Mavi Tik -->
+                <!-- Section 1: Kullanıcılar, Takipçi Sayısı, Yasaklama, Biyografi, Şifreler & Mavi Tik -->
                 <div class="bg-gray-900 rounded-xl p-4 border border-gray-800 mb-6">
                     <h2 class="font-bold text-sm mb-3 text-blue-400 flex items-center gap-2">
-                        <i class="fa-solid fa-users-gear"></i> Kullanıcı Yönetimi (Yasakla, Biyografi Düzenle, Şifre & Mavi Tik)
+                        <i class="fa-solid fa-users-gear"></i> Kullanıcı Yönetimi (Takipçi Sayısı, Yasakla, Biyografi, Şifre & Mavi Tik)
                     </h2>
                     <input type="text" id="admin-user-search" placeholder="Kullanıcı adı ara..." class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-xs mb-3">
-                    <div id="admin-users-list" class="space-y-3 max-h-[420px] overflow-y-auto"></div>
+                    <div id="admin-users-list" class="space-y-3 max-h-[460px] overflow-y-auto"></div>
                 </div>
 
                 <!-- Section 2: Tüm Gönderiler & Reels Düzenleme -->
@@ -582,7 +634,6 @@
             query, orderBy, onSnapshot, arrayUnion, arrayRemove
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // Firebase Configuration
         const firebaseConfig = {
             apiKey: "AIzaSyDHMlmtGrOxM0KxIF47NaZKVXrEe0An5OA",
             authDomain: "deva-chat-lite.firebaseapp.com",
@@ -598,7 +649,6 @@
         const DEFAULT_AVATAR = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
         const SUPPORT_WHATSAPP = "905518329861";
 
-        // App State
         let currentUser = null;
         let allUsersMap = {};
         let allPosts = [];
@@ -611,10 +661,63 @@
         let storyTimer = null;
         let viewingExtUsername = null;
         let extProfileFilter = 'all';
+        let activeDetailPostId = null;
+        let deferredInstallPrompt = null;
 
         const badgeHTML = `<span class="verified-badge" title="Doğrulanmış Hesap"><i class="fa-solid fa-circle-check text-xs"></i></span>`;
 
-        // Block Check Helper (returns true if either user blocked the other)
+        // Uygulama İçi Hata Gösterimi (Dış platform adı göstermeden)
+        let errorToastTimer = null;
+        function showInAppError(message) {
+            const toast = document.getElementById("in-app-error-toast");
+            const txt = document.getElementById("in-app-error-text");
+            txt.textContent = message || "Deva Chat Lite içinde bir işlem tamamlanamadı.";
+            toast.classList.remove("hidden");
+            clearTimeout(errorToastTimer);
+            errorToastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 4000);
+        }
+        window.hideInAppError = () => {
+            document.getElementById("in-app-error-toast").classList.add("hidden");
+        };
+
+        // Ana Ekrana Ekleme Bildirimi (PWA / Install Prompt)
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            if (!localStorage.getItem("deva_install_dismissed")) {
+                document.getElementById("install-prompt-banner").classList.remove("hidden");
+            }
+        });
+
+        window.acceptInstallApp = async () => {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                document.getElementById("install-prompt-banner").classList.add("hidden");
+                if (choice.outcome === "accepted") {
+                    localStorage.setItem("deva_install_dismissed", "1");
+                }
+            } else {
+                showInAppError("Ana ekrana eklemek için tarayıcı menüsünden 'Ana Ekrana Ekle' seçeneğini kullanabilirsiniz.");
+            }
+        };
+
+        window.dismissInstallBanner = () => {
+            localStorage.setItem("deva_install_dismissed", "1");
+            document.getElementById("install-prompt-banner").classList.add("hidden");
+        };
+
+        // Takipçi Sayısı Hesaplama (Takipçi listesi kimseye gösterilmez, sadece sayı gösterilir)
+        function getFollowerCount(userObj) {
+            if (!userObj) return 0;
+            const realCount = (userObj.followers || []).length;
+            const boost = parseInt(userObj.followerBoost || 0, 10) || 0;
+            return Math.max(0, realCount + boost);
+        }
+
         function isBlockedRelationship(targetUsername) {
             if (!currentUser || !targetUsername) return false;
             const myBlocked = currentUser.blockedUsers || [];
@@ -623,7 +726,6 @@
             return myBlocked.includes(targetUsername) || theirBlocked.includes(currentUser.username);
         }
 
-        // Upload image or video via ImgBB (fallback to dataURL if small/video rejected)
         async function uploadMediaFile(file) {
             try {
                 const formData = new FormData();
@@ -637,17 +739,17 @@
                     return data.data.url;
                 }
             } catch (e) {
-                console.warn("ImgBB upload fallback:", e);
+                // Uygulama içi yedek işleme
             }
 
             return new Promise((resolve, reject) => {
                 if (file.size > 4 * 1024 * 1024) {
-                    reject(new Error("Dosya boyutu çok büyük (lütfen 4 MB altında kısa video veya fotoğraf seçin)."));
+                    reject(new Error("Dosya boyutu çok büyük. Lütfen 4 MB altında fotoğraf veya kısa video seçin."));
                     return;
                 }
                 const reader = new FileReader();
                 reader.onload = () => resolve(reader.result);
-                reader.onerror = () => reject(new Error("Dosya okunamadı."));
+                reader.onerror = () => reject(new Error("Seçilen dosya okunamadı."));
                 reader.readAsDataURL(file);
             });
         }
@@ -696,25 +798,30 @@
 
         // Init App
         async function initApp() {
-            const savedUsername = localStorage.getItem("deva_chat_user");
-            if (savedUsername) {
-                const userDoc = await getDoc(doc(db, "users", savedUsername));
-                if (userDoc.exists()) {
-                    const uData = userDoc.data();
-                    if (uData.banned) {
-                        localStorage.removeItem("deva_chat_user");
-                        document.getElementById("auth-screen").classList.remove("hidden");
-                        const errEl = document.getElementById("auth-error");
-                        errEl.textContent = "Hesabınız yönetici tarafından yasaklanmıştır.";
-                        errEl.classList.remove("hidden");
+            try {
+                const savedUsername = localStorage.getItem("deva_chat_user");
+                if (savedUsername) {
+                    const userDoc = await getDoc(doc(db, "users", savedUsername));
+                    if (userDoc.exists()) {
+                        const uData = userDoc.data();
+                        if (uData.banned) {
+                            localStorage.removeItem("deva_chat_user");
+                            document.getElementById("auth-screen").classList.remove("hidden");
+                            const errEl = document.getElementById("auth-error");
+                            errEl.textContent = "Hesabınız yönetici tarafından yasaklanmıştır.";
+                            errEl.classList.remove("hidden");
+                            return;
+                        }
+                        currentUser = uData;
+                        startMainApp();
                         return;
                     }
-                    currentUser = uData;
-                    startMainApp();
-                    return;
                 }
+                document.getElementById("auth-screen").classList.remove("hidden");
+            } catch (err) {
+                document.getElementById("auth-screen").classList.remove("hidden");
+                showInAppError("Uygulama verileri yüklenirken bir hata oluştu.");
             }
-            document.getElementById("auth-screen").classList.remove("hidden");
         }
 
         // Auth Mode Toggle
@@ -785,6 +892,7 @@
                         banned: false,
                         blockedUsers: [],
                         followers: [],
+                        followerBoost: 0,
                         following: [],
                         createdAt: Date.now()
                     };
@@ -824,9 +932,9 @@
                     startMainApp();
                 }
             } catch (err) {
-                console.error(err);
-                errorEl.textContent = err.message || "Bağlantı hatası oluştu.";
+                errorEl.textContent = err.message || "Giriş işlemi sırasında uygulama içi hata oluştu.";
                 errorEl.classList.remove("hidden");
+                showInAppError("Hesap işlemi tamamlanamadı. Lütfen tekrar deneyin.");
             } finally {
                 btn.disabled = false;
                 btn.textContent = isRegisterMode ? "Kaydol" : "Giriş Yap";
@@ -851,10 +959,9 @@
 
                 if (allUsersMap[currentUser.username]) {
                     currentUser = allUsersMap[currentUser.username];
-                    // If user gets banned while online, kick immediately
                     if (currentUser.banned) {
-                        alert("Hesabınız yönetici tarafından yasaklandı.");
-                        logoutUser();
+                        showInAppError("Hesabınız yönetici tarafından yasaklandı.");
+                        setTimeout(logoutUser, 1200);
                         return;
                     }
                 }
@@ -866,10 +973,13 @@
                 renderReels();
                 renderExploreGrid();
                 renderDMUsers();
+                if (activeChatPartner) updateDMTopProfileCard(activeChatPartner);
                 if (viewingExtUsername) renderFullUserProfile();
                 if (!document.getElementById("admin-dashboard").classList.contains("hidden")) {
                     renderAdminDashboard();
                 }
+            }, () => {
+                showInAppError("Kullanıcı bilgileri güncellenirken hata oluştu.");
             });
 
             onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (snapshot) => {
@@ -885,6 +995,8 @@
                 if (!document.getElementById("admin-dashboard").classList.contains("hidden")) {
                     renderAdminDashboard();
                 }
+            }, () => {
+                showInAppError("Paylaşımlar yüklenirken hata oluştu.");
             });
 
             onSnapshot(query(collection(db, "stories"), orderBy("createdAt", "desc")), (snapshot) => {
@@ -907,7 +1019,7 @@
             document.getElementById("profile-top-username").innerHTML = `${currentUser.username} ${currentUser.verified ? badgeHTML : ''}`;
             document.getElementById("profile-fullname-display").textContent = currentUser.fullName || currentUser.username;
             document.getElementById("profile-bio-display").textContent = currentUser.bio || "";
-            document.getElementById("profile-followers-count").textContent = (currentUser.followers || []).length;
+            document.getElementById("profile-followers-count").textContent = getFollowerCount(currentUser);
             document.getElementById("profile-following-count").textContent = (currentUser.following || []).length;
             document.getElementById("dm-current-user-header").textContent = currentUser.username;
         }
@@ -933,14 +1045,12 @@
             if (tabName === 'reels') renderReels();
         };
 
-        // Like Count Helper
         function getLikeCount(post) {
             const base = (post.likes || []).length;
             const boost = parseInt(post.likeBoost || 0, 10) || 0;
             return Math.max(0, base + boost);
         }
 
-        // Render Stories (filters out blocked & banned users)
         function renderStories() {
             const container = document.getElementById("stories-container");
             const myStory = allStories.find(s => s.username === currentUser.username);
@@ -1025,7 +1135,6 @@
             document.getElementById("story-viewer-modal").classList.add("hidden");
         };
 
-        // Render Single Post Card HTML (Reused in Feed & Detail Modal)
         function buildPostCardHTML(post) {
             const author = allUsersMap[post.username] || { username: post.username, avatar: DEFAULT_AVATAR, verified: false };
             const likes = post.likes || [];
@@ -1098,7 +1207,6 @@
             `;
         }
 
-        // Render Feed Posts (Excludes blocked & banned users)
         function renderPosts() {
             const container = document.getElementById("feed-posts");
             const visiblePosts = allPosts.filter(p => {
@@ -1124,7 +1232,6 @@
             container.innerHTML = sortedPosts.map(post => buildPostCardHTML(post)).join("");
         }
 
-        // Render Reels Stream
         function renderReels() {
             const container = document.getElementById("reels-stream");
             const reels = allPosts.filter(p => {
@@ -1176,8 +1283,6 @@
             }).join("");
         }
 
-        // Single Post Detail Modal (When clicking a grid item)
-        let activeDetailPostId = null;
         window.openPostDetailModal = (postId) => {
             activeDetailPostId = postId;
             const post = allPosts.find(p => p.id === postId);
@@ -1191,7 +1296,6 @@
             document.getElementById("post-detail-modal").classList.add("hidden");
         };
 
-        // Likes & Delete
         window.toggleLike = async (postId) => {
             const post = allPosts.find(p => p.id === postId);
             if (!post) return;
@@ -1228,7 +1332,6 @@
             }
         };
 
-        // Comments
         window.openCommentsModal = (postId) => {
             activeCommentPostId = postId;
             renderCommentsList();
@@ -1282,7 +1385,6 @@
             setTimeout(renderCommentsList, 300);
         });
 
-        // Create Post / Reel / Story Modal
         window.openCreateModal = (mode = 'post') => {
             setCreateMode(mode);
             document.getElementById("create-file-input").value = "";
@@ -1355,7 +1457,7 @@
             const btn = document.getElementById("publish-content-btn");
 
             if (!file) {
-                alert("Lütfen galeriden bir fotoğraf veya video seçin!");
+                showInAppError("Lütfen galeriden bir fotoğraf veya video seçin.");
                 return;
             }
 
@@ -1393,14 +1495,13 @@
                     switchTab(createMode === 'reel' ? 'reels' : 'feed');
                 }
             } catch (err) {
-                alert("Yükleme hatası: " + err.message);
+                showInAppError(err.message || "Paylaşım yüklenirken uygulama içi hata oluştu.");
             } finally {
                 btn.disabled = false;
                 statusEl.classList.add("hidden");
             }
         };
 
-        // Explore & Search
         document.getElementById("explore-search-input").addEventListener("input", (e) => {
             const q = e.target.value.trim().toLowerCase();
             const usersListEl = document.getElementById("explore-users-list");
@@ -1417,6 +1518,7 @@
 
             const matches = Object.values(allUsersMap).filter(u =>
                 !u.banned &&
+                !isBlockedRelationship(u.username) &&
                 (u.username.includes(q) || (u.fullName && u.fullName.toLowerCase().includes(q)))
             );
 
@@ -1461,7 +1563,7 @@
             }).join("");
         }
 
-        // FULL-SCREEN INSTAGRAM-STYLE OTHER USER PROFILE
+        // Full-Screen Instagram-Style Profile (Follower list is never exposed)
         window.openUserProfile = (username) => {
             if (!username) return;
             if (username === currentUser.username) {
@@ -1512,7 +1614,7 @@
             document.getElementById("ext-profile-top-username").innerHTML = `${u.username} ${u.verified ? badgeHTML : ''}`;
             document.getElementById("ext-profile-avatar").src = u.avatar || DEFAULT_AVATAR;
             document.getElementById("ext-profile-posts").textContent = userPosts.length;
-            document.getElementById("ext-profile-followers").textContent = (u.followers || []).length;
+            document.getElementById("ext-profile-followers").textContent = getFollowerCount(u);
             document.getElementById("ext-profile-following").textContent = (u.following || []).length;
             document.getElementById("ext-profile-fullname").textContent = u.fullName || u.username;
             document.getElementById("ext-profile-bio").textContent = u.bio || "";
@@ -1600,7 +1702,6 @@
             }).join("");
         }
 
-        // User-to-User Block / Unblock Function
         window.toggleBlockUser = async (targetUsername) => {
             if (!targetUsername || targetUsername === currentUser.username) return;
             const myBlocked = currentUser.blockedUsers || [];
@@ -1612,7 +1713,6 @@
                 await updateDoc(meRef, {
                     blockedUsers: arrayRemove(targetUsername)
                 });
-                alert(`@${targetUsername} kullanıcısının engeli kaldırıldı.`);
             } else {
                 if (!confirm(`@${targetUsername} kullanıcısını engellemek istediğine emin misin? Engellediğinde gönderilerini görmezsin ve mesajlaşamazsınız.`)) {
                     return;
@@ -1627,11 +1727,9 @@
                     followers: arrayRemove(currentUser.username)
                 });
                 if (activeChatPartner === targetUsername) closeChat();
-                alert(`@${targetUsername} engellendi.`);
             }
         };
 
-        // Render Blocked Users inside Settings Modal
         function renderBlockedUsersInSettings() {
             const listEl = document.getElementById("blocked-users-settings-list");
             const blocked = currentUser.blockedUsers || [];
@@ -1649,7 +1747,6 @@
             `).join("");
         }
 
-        // Own Profile
         function renderProfilePosts() {
             const myPosts = allPosts.filter(p => p.username === currentUser.username);
             document.getElementById("profile-posts-count").textContent = myPosts.length;
@@ -1670,7 +1767,7 @@
                 const url = await uploadMediaFile(file);
                 await updateDoc(doc(db, "users", currentUser.username), { avatar: url });
             } catch (err) {
-                alert("Profil fotoğrafı güncellenemedi.");
+                showInAppError("Profil fotoğrafı güncellenemedi.");
             }
         });
 
@@ -1693,7 +1790,6 @@
             document.getElementById("settings-modal").classList.remove("hidden");
         };
 
-        // Activity
         function renderActivity() {
             const myPosts = allPosts.filter(p => p.username === currentUser.username);
             let items = [];
@@ -1712,7 +1808,7 @@
             document.getElementById("activity-list").innerHTML = items.length ? items.join("") : `<p class="text-gray-400 text-center py-8">Henüz yeni hareket yok.</p>`;
         }
 
-        // Direct Messages (Excludes blocked & banned users)
+        // Direct Messages (Instagram DM Style)
         function renderDMUsers() {
             const listEl = document.getElementById("dm-users-list");
             const otherUsers = Object.values(allUsersMap).filter(u =>
@@ -1727,10 +1823,10 @@
             listEl.innerHTML = otherUsers.map(u => `
                 <div onclick="openChatWith('${u.username}')" class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer">
                     <div class="flex items-center gap-3">
-                        <img src="${u.avatar || DEFAULT_AVATAR}" class="w-11 h-11 rounded-full object-cover border">
+                        <img src="${u.avatar || DEFAULT_AVATAR}" class="w-12 h-12 rounded-full object-cover border border-gray-200">
                         <div>
                             <div class="text-sm font-semibold flex items-center gap-1">${u.username} ${u.verified ? badgeHTML : ''}</div>
-                            <div class="text-xs text-gray-400">Mesaj göndermek için dokun</div>
+                            <div class="text-xs text-gray-400">${escapeHTML(u.fullName || 'Deva Chat Lite')}</div>
                         </div>
                     </div>
                     <i class="fa-regular fa-paper-plane text-gray-400"></i>
@@ -1738,9 +1834,18 @@
             `).join("");
         }
 
+        function updateDMTopProfileCard(partnerUsername) {
+            const partner = allUsersMap[partnerUsername] || { username: partnerUsername, fullName: partnerUsername, avatar: DEFAULT_AVATAR, verified: false };
+            const partnerPostCount = allPosts.filter(p => p.username === partnerUsername).length;
+            document.getElementById("dm-top-avatar").src = partner.avatar || DEFAULT_AVATAR;
+            document.getElementById("dm-top-fullname").textContent = partner.fullName || partner.username;
+            document.getElementById("dm-top-username").innerHTML = `@${partner.username} ${partner.verified ? badgeHTML : ''}`;
+            document.getElementById("dm-top-stats").textContent = `${getFollowerCount(partner)} takipçi • ${partnerPostCount} gönderi`;
+        }
+
         window.sharePostToDM = (targetUsername) => {
             if (isBlockedRelationship(targetUsername)) {
-                alert("Bu kullanıcıyla mesajlaşamazsınız.");
+                showInAppError("Bu kullanıcıyla mesajlaşamazsınız.");
                 return;
             }
             switchTab('dm');
@@ -1749,7 +1854,7 @@
 
         window.openChatWith = (partnerUsername) => {
             if (isBlockedRelationship(partnerUsername)) {
-                alert("Engellenen kullanıcıyla sohbet başlatılamaz.");
+                showInAppError("Engellenen kullanıcıyla sohbet başlatılamaz.");
                 return;
             }
             activeChatPartner = partnerUsername;
@@ -1759,28 +1864,32 @@
             document.getElementById("dm-chat-view").classList.remove("hidden");
             document.getElementById("chat-partner-avatar").src = partner.avatar || DEFAULT_AVATAR;
             document.getElementById("chat-partner-name").innerHTML = `${partner.username} ${partner.verified ? badgeHTML : ''}`;
+            document.getElementById("chat-partner-sub").textContent = partner.fullName || partner.username;
+            updateDMTopProfileCard(partnerUsername);
 
             const chatId = [currentUser.username, partnerUsername].sort().join("__");
             if (chatUnsubscribe) chatUnsubscribe();
 
             const q = query(collection(db, "chats", chatId, "messages"), orderBy("createdAt", "asc"));
             chatUnsubscribe = onSnapshot(q, (snapshot) => {
-                const box = document.getElementById("chat-messages-box");
+                const streamEl = document.getElementById("dm-messages-stream");
                 if (snapshot.empty) {
-                    box.innerHTML = `<p class="text-center text-xs text-gray-400 my-6">Sohbeti başlatmak için bir mesaj yaz.</p>`;
+                    streamEl.innerHTML = `<p class="text-center text-xs text-gray-400 py-4">Sohbeti başlatmak için bir mesaj yaz.</p>`;
                     return;
                 }
-                box.innerHTML = snapshot.docs.map(d => {
+                streamEl.innerHTML = snapshot.docs.map(d => {
                     const m = d.data();
                     const isMe = m.sender === currentUser.username;
                     return `
-                        <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
-                            <div class="max-w-[75%] px-3.5 py-2 rounded-2xl text-xs ${isMe ? 'bg-[#0095f6] text-white rounded-br-none' : 'bg-white border border-gray-200 text-gray-800 rounded-bl-none'}">
+                        <div class="flex ${isMe ? 'justify-end' : 'justify-start'} items-end gap-1.5">
+                            ${!isMe ? `<img src="${partner.avatar || DEFAULT_AVATAR}" class="w-6 h-6 rounded-full object-cover mb-0.5">` : ''}
+                            <div class="max-w-[75%] px-3.5 py-2 rounded-3xl text-xs leading-relaxed ${isMe ? 'bg-[#0095f6] text-white' : 'bg-gray-100 text-gray-900'}">
                                 ${escapeHTML(m.text)}
                             </div>
                         </div>
                     `;
                 }).join("");
+                const box = document.getElementById("chat-messages-box");
                 box.scrollTop = box.scrollHeight;
             });
         };
@@ -1796,7 +1905,7 @@
             e.preventDefault();
             if (!activeChatPartner) return;
             if (isBlockedRelationship(activeChatPartner)) {
-                alert("Mesaj gönderilemiyor.");
+                showInAppError("Mesaj gönderilemiyor.");
                 return;
             }
             const input = document.getElementById("chat-message-input");
@@ -1827,39 +1936,61 @@
             const listEl = document.getElementById("admin-users-list");
             const users = Object.values(allUsersMap).filter(u => u.username.includes(filter));
 
-            listEl.innerHTML = users.map(u => `
-                <div class="bg-gray-950 p-3 rounded-lg border ${u.banned ? 'border-red-600/60' : 'border-gray-800'} space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5">
-                            <img src="${u.avatar || DEFAULT_AVATAR}" class="w-9 h-9 rounded-full object-cover">
-                            <div>
-                                <div class="text-xs font-semibold flex items-center gap-1">
-                                    @${u.username} ${u.verified ? badgeHTML : ''}
-                                    ${u.banned ? `<span class="bg-red-600 text-white text-[10px] px-1.5 py-0.2 rounded">YASAKLI</span>` : ''}
+            listEl.innerHTML = users.map(u => {
+                const followerTotal = getFollowerCount(u);
+                return `
+                    <div class="bg-gray-950 p-3 rounded-lg border ${u.banned ? 'border-red-600/60' : 'border-gray-800'} space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <img src="${u.avatar || DEFAULT_AVATAR}" class="w-9 h-9 rounded-full object-cover">
+                                <div>
+                                    <div class="text-xs font-semibold flex items-center gap-1">
+                                        @${u.username} ${u.verified ? badgeHTML : ''}
+                                        ${u.banned ? `<span class="bg-red-600 text-white text-[10px] px-1.5 py-0.2 rounded">YASAKLI</span>` : ''}
+                                    </div>
+                                    <div class="text-[11px] text-emerald-400 font-mono">Şifre: ${escapeHTML(u.password || '')} • Takipçi: ${followerTotal}</div>
                                 </div>
-                                <div class="text-[11px] text-emerald-400 font-mono">Şifre: ${escapeHTML(u.password || '')}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="adminToggleVerify('${u.username}', ${!u.verified})" class="px-2.5 py-1.5 rounded text-xs font-semibold ${u.verified ? 'bg-gray-800 text-blue-400 border border-blue-500/40' : 'bg-[#0095f6] text-white'}">
+                                    ${u.verified ? 'Tiki Kaldır' : 'Mavi Tik Ver'}
+                                </button>
+                                <button onclick="adminToggleBan('${u.username}', ${!u.banned})" class="px-2.5 py-1.5 rounded text-xs font-semibold ${u.banned ? 'bg-emerald-600 text-white' : 'bg-red-600 hover:bg-red-700 text-white'}">
+                                    ${u.banned ? 'Yasağı Kaldır' : 'Yasakla'}
+                                </button>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5">
-                            <button onclick="adminToggleVerify('${u.username}', ${!u.verified})" class="px-2.5 py-1.5 rounded text-xs font-semibold ${u.verified ? 'bg-gray-800 text-blue-400 border border-blue-500/40' : 'bg-[#0095f6] text-white'}">
-                                ${u.verified ? 'Tiki Kaldır' : 'Mavi Tik Ver'}
+
+                        <!-- Admin Takipçi Sayısı Belirleme -->
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] text-gray-400">Takipçi Sayısı:</span>
+                            <input type="number" id="admin-followers-${u.username}" value="${followerTotal}" min="0" class="w-28 bg-gray-900 border border-gray-700 rounded px-2.5 py-1 text-xs text-white">
+                            <button onclick="adminSetFollowerCount('${u.username}')" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3 py-1 rounded">
+                                Takipçi Kaydet
                             </button>
-                            <button onclick="adminToggleBan('${u.username}', ${!u.banned})" class="px-2.5 py-1.5 rounded text-xs font-semibold ${u.banned ? 'bg-emerald-600 text-white' : 'bg-red-600 hover:bg-red-700 text-white'}">
-                                ${u.banned ? 'Yasağı Kaldır' : 'Yasakla'}
+                        </div>
+
+                        <!-- Admin Biyografi Düzenleme -->
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="admin-bio-${u.username}" value="${escapeAttr(u.bio || '')}" placeholder="Kullanıcı profil biyografisi..." class="flex-1 bg-gray-900 border border-gray-700 rounded px-2.5 py-1.5 text-xs text-white">
+                            <button onclick="adminUpdateUserBio('${u.username}')" class="bg-gray-800 hover:bg-gray-700 text-blue-300 border border-gray-700 text-xs font-semibold px-3 py-1.5 rounded">
+                                Biyografi Kaydet
                             </button>
                         </div>
                     </div>
-
-                    <!-- Admin Biyografi Düzenleme Satırı -->
-                    <div class="flex items-center gap-2">
-                        <input type="text" id="admin-bio-${u.username}" value="${escapeAttr(u.bio || '')}" placeholder="Kullanıcı profil biyografisi..." class="flex-1 bg-gray-900 border border-gray-700 rounded px-2.5 py-1.5 text-xs text-white">
-                        <button onclick="adminUpdateUserBio('${u.username}')" class="bg-gray-800 hover:bg-gray-700 text-blue-300 border border-gray-700 text-xs font-semibold px-3 py-1.5 rounded">
-                            Biyografi Kaydet
-                        </button>
-                    </div>
-                </div>
-            `).join("");
+                `;
+            }).join("");
         }
+
+        window.adminSetFollowerCount = async (username) => {
+            const u = allUsersMap[username];
+            if (!u) return;
+            const desiredTotal = parseInt(document.getElementById(`admin-followers-${username}`).value, 10) || 0;
+            const realFollowersCount = (u.followers || []).length;
+            const newBoost = desiredTotal - realFollowersCount;
+            await updateDoc(doc(db, "users", username), { followerBoost: newBoost });
+            alert(`@${username} kullanıcısının takipçi sayısı ${desiredTotal} olarak ayarlandı.`);
+        };
 
         window.adminToggleVerify = async (username, status) => {
             await updateDoc(doc(db, "users", username), { verified: status });
